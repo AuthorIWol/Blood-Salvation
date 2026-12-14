@@ -1,0 +1,4730 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blood Salvation</title>
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('iwol_qna_theme_v1');
+        var theme = savedTheme === 'light' || savedTheme === 'dark'
+          ? savedTheme
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+        var savedLang = localStorage.getItem('iwol_qna_lang_v1');
+        var lang = savedLang === 'en' ? 'en' : 'kr';
+        document.documentElement.setAttribute('lang', lang === 'en' ? 'en' : 'ko');
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.documentElement.setAttribute('lang', 'ko');
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --font-sans: 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Noto Serif KR', 'KoPubWorldBatang', 'Batang', Georgia, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+      --transition-theme: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f6f6f8;
+      --bg-header: rgba(255, 255, 255, 0.88);
+      --bg-surface: #ffffff;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #efeff3;
+      --bg-input: #fafafa;
+      --bg-reply: #fdf7f7;
+      --bg-secret-lock: #f4f4f7;
+      --bg-notice: #fff9f9;
+      --border: #e3e3ea;
+      --border-strong: #cbcbd6;
+      --text-primary: #141418;
+      --text-secondary: #4c4c58;
+      --text-muted: #767684;
+      --accent: #b91c1c;
+      --accent-hover: #991b1b;
+      --accent-contrast: #ffffff;
+      --accent-soft: rgba(185, 28, 28, 0.08);
+      --accent-border: rgba(185, 28, 28, 0.24);
+      --success: #15803d;
+      --success-soft: rgba(21, 128, 61, 0.10);
+      --warning: #b45309;
+      --warning-soft: rgba(180, 83, 9, 0.10);
+      --secret-color: #6d28d9;
+      --secret-soft: rgba(109, 40, 217, 0.09);
+      --secret-border: rgba(109, 40, 217, 0.24);
+      --shadow-sm: 0 1px 2px rgba(20, 20, 24, 0.05);
+      --shadow-md: 0 10px 28px rgba(20, 20, 24, 0.08);
+      --shadow-modal: 0 24px 60px rgba(20, 20, 24, 0.18);
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #0a0a0d;
+      --bg-header: rgba(15, 15, 20, 0.88);
+      --bg-surface: #121218;
+      --bg-elevated: #181820;
+      --bg-subtle: #1e1e28;
+      --bg-input: #14141b;
+      --bg-reply: #1a1216;
+      --bg-secret-lock: #15151d;
+      --bg-notice: #171114;
+      --border: #262633;
+      --border-strong: #39394b;
+      --text-primary: #f2f2f6;
+      --text-secondary: #b4b4c4;
+      --text-muted: #7e7e92;
+      --accent: #ef4444;
+      --accent-hover: #f87171;
+      --accent-contrast: #ffffff;
+      --accent-soft: rgba(239, 68, 68, 0.14);
+      --accent-border: rgba(239, 68, 68, 0.34);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.12);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.12);
+      --secret-color: #c4b5fd;
+      --secret-soft: rgba(167, 139, 250, 0.13);
+      --secret-border: rgba(167, 139, 250, 0.30);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.55);
+      --shadow-modal: 0 28px 70px rgba(0, 0, 0, 0.72);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      transition: var(--transition-theme);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .bg-accent-glow {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 360px;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(ellipse 70% 55% at 50% -10%, var(--accent-soft), transparent 72%);
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      transition: var(--transition-theme);
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.04rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 500;
+      transition: var(--transition-theme), transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      background-color: var(--bg-subtle);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.98);
+    }
+
+    .pill-btn.active-author {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .nickname-value {
+      color: var(--text-primary);
+      font-weight: 600;
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
+      padding: 3px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      transition: var(--transition-theme);
+    }
+
+    .lang-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--radius-full);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      transition: var(--transition-theme);
+    }
+
+    .lang-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .lang-btn.active {
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+    }
+
+    .theme-toggle-btn {
+      gap: 7px;
+    }
+
+    /* Main Container */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+
+    /* Hero Section */
+    .hero-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 26px 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition-theme);
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), transparent 85%);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .hero-copy {
+      flex: 1 1 420px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .hero-heading {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: clamp(1.45rem, 2.6vw, 1.85rem);
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-desc {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      max-width: 62ch;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-self: center;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: background-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+      box-shadow: 0 2px 10px var(--accent-soft);
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 42px;
+      padding: 0 15px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: var(--transition-theme);
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-strong);
+      background-color: var(--bg-elevated);
+    }
+
+    .btn-sm {
+      height: 32px;
+      padding: 0 11px;
+      font-size: 0.81rem;
+      border-radius: 7px;
+    }
+
+    .btn-danger {
+      color: var(--accent);
+      border-color: var(--accent-border);
+      background-color: var(--accent-soft);
+    }
+
+    .btn-danger:hover {
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+    }
+
+    .link-btn {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      padding: 2px 0;
+    }
+
+    .link-btn:hover {
+      color: var(--accent);
+    }
+
+    /* Stats Row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat-item {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      transition: var(--transition-theme);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .stat-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Admin Banner */
+    .author-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+    }
+
+    .author-banner.visible {
+      display: flex;
+    }
+
+    .author-banner-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-primary);
+      flex-wrap: wrap;
+    }
+
+    .author-banner-info strong {
+      color: var(--accent);
+    }
+
+    .session-timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--accent-border);
+      color: var(--text-secondary);
+    }
+
+    /* Composer Panel */
+    .composer-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 22px 24px;
+      margin-bottom: 22px;
+      display: none;
+      transition: var(--transition-theme);
+    }
+
+    .composer-card.open {
+      display: block;
+      animation: fadeSlideDown 0.18s ease-out;
+    }
+
+    @keyframes fadeSlideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .composer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .composer-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-grid .form-field {
+      margin-bottom: 0;
+    }
+
+    .form-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .input-control, .select-control, .textarea-control {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.22s ease;
+    }
+
+    .input-control:focus, .select-control:focus, .textarea-control:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .textarea-control {
+      min-height: 118px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .nickname-inline-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nickname-inline-display {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.9rem;
+    }
+
+    .password-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .password-input-wrap .input-control {
+      padding-right: 42px;
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+    }
+
+    .eye-btn:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-subtle);
+    }
+
+    /* Secret Box inside Composer */
+    .secret-toggle-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      margin-bottom: 16px;
+      transition: var(--transition-theme);
+    }
+
+    .secret-toggle-box.is-secret-active {
+      border-color: var(--secret-border);
+      background-color: var(--secret-soft);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .secret-hint {
+      margin: 6px 0 0 28px;
+      font-size: 0.81rem;
+      color: var(--text-muted);
+    }
+
+    .secret-password-row {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-strong);
+      gap: 12px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .secret-password-row.visible {
+      display: flex;
+    }
+
+    .secret-password-col {
+      flex: 1 1 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .char-counter {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .form-error {
+      font-size: 0.82rem;
+      color: var(--accent);
+      font-weight: 500;
+      margin-top: 4px;
+    }
+
+    /* Strength Meter & Security UI */
+    .strength-meter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .strength-bars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      flex: 1;
+    }
+
+    .strength-bar {
+      height: 5px;
+      border-radius: 99px;
+      background-color: var(--border-strong);
+      transition: background-color 0.2s ease;
+    }
+
+    .strength-bar.weak { background-color: var(--accent); }
+    .strength-bar.medium { background-color: var(--warning); }
+    .strength-bar.strong { background-color: var(--success); }
+
+    .strength-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      min-width: 44px;
+      text-align: right;
+      color: var(--text-muted);
+    }
+
+    .lockout-banner {
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .recovery-key-box {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-align: center;
+      padding: 14px 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      border: 1px dashed var(--accent-border);
+      color: var(--text-primary);
+      user-select: all;
+      margin: 10px 0 12px;
+    }
+
+    .security-card {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+
+    .security-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .security-card-title {
+      font-size: 0.89rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .audit-log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .audit-log-item {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 0.79rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .audit-log-time {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .footer-story-btn {
+      color: var(--text-muted);
+      font-size: 0.81rem;
+      text-align: right;
+      line-height: 1.5;
+      transition: color 0.16s ease;
+    }
+
+    .footer-story-btn:hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .totp-qr-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+    }
+
+    .totp-qr-box {
+      padding: 10px;
+      background-color: #ffffff;
+      border-radius: 10px;
+      line-height: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .totp-secret-code {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 7px 10px;
+      border-radius: 6px;
+      background-color: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      word-break: break-all;
+      text-align: center;
+      user-select: all;
+    }
+
+    .totp-countdown-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .totp-countdown-track {
+      flex: 1;
+      height: 4px;
+      border-radius: 99px;
+      background-color: var(--border);
+      overflow: hidden;
+    }
+
+    .totp-countdown-fill {
+      height: 100%;
+      background-color: var(--accent);
+      transition: width 0.4s linear;
+    }
+
+    .exception-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background-color: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: 7px;
+      padding: 8px 10px;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: var(--transition-theme);
+    }
+
+    .toolbar-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 260px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 36px 0 36px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      font-size: 0.89rem;
+      color: var(--text-primary);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: none;
+      place-items: center;
+      color: var(--text-muted);
+    }
+
+    .search-clear.visible {
+      display: grid;
+    }
+
+    .search-clear:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .toolbar-selects {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-selects .select-control {
+      width: auto;
+      height: 38px;
+      padding: 0 10px;
+      font-size: 0.85rem;
+    }
+
+    .filter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tab {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background-color: var(--bg-subtle);
+      border: 1px solid transparent;
+      transition: var(--transition-theme);
+    }
+
+    .filter-tab:hover {
+      color: var(--text-primary);
+      border-color: var(--border);
+    }
+
+    .filter-tab.active {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+      font-weight: 600;
+    }
+
+    /* QnA List & Cards */
+    .qna-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .qna-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition-theme), border-color 0.16s ease;
+    }
+
+    .qna-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .qna-card.is-pinned {
+      background-color: var(--bg-notice);
+      border-color: var(--accent-border);
+    }
+
+    .qna-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .badge-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .badge-cat {
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .badge-pin {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .badge-done {
+      background-color: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge-wait {
+      background-color: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .badge-secret {
+      background-color: var(--secret-soft);
+      color: var(--secret-color);
+      border: 1px solid var(--secret-border);
+    }
+
+    .qna-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .meta-author {
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .meta-author.is-official {
+      color: var(--accent);
+    }
+
+    .qna-question-block {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .qa-mark {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-top: 2px;
+    }
+
+    .qa-mark-q {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+
+    .qa-mark-a {
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+    }
+
+    .qna-question-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .qna-title {
+      margin: 0 0 6px;
+      font-size: 1.03rem;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .qna-body {
+      margin: 0;
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.65;
+    }
+
+    .card-actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    /* Secret Lock Box */
+    .secret-lock-panel {
+      background-color: var(--bg-secret-lock);
+      border: 1px dashed var(--secret-border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .secret-lock-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      color: var(--text-primary);
+    }
+
+    .secret-lock-desc {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .secret-unlock-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .secret-unlock-form .password-input-wrap {
+      width: 230px;
+      max-width: 100%;
+    }
+
+    .secret-unlock-form .input-control {
+      height: 36px;
+      padding: 0 38px 0 11px;
+      font-size: 0.86rem;
+    }
+
+    .secret-error-msg {
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* Answer Block */
+    .answer-box {
+      margin-top: 14px;
+      background-color: var(--bg-reply);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      transition: var(--transition-theme);
+    }
+
+    .answer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .answer-author-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--accent);
+    }
+
+    .answer-body-wrap {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .answer-body {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.65;
+      flex: 1;
+    }
+
+    .pending-reply-note {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Inline Admin Reply Editor */
+    .inline-reply-editor {
+      margin-top: 12px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .inline-reply-editor textarea {
+      min-height: 86px;
+      margin-bottom: 8px;
+    }
+
+    .inline-reply-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 52px 20px;
+      background-color: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+    }
+
+    .empty-state p {
+      margin: 10px 0 16px;
+      font-size: 0.94rem;
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.81rem;
+      color: var(--text-muted);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background-color: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.14s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 490px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-modal);
+      padding: 22px 24px;
+      transition: var(--transition-theme);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+    }
+
+    .modal-close:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .modal-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background-color: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+    }
+
+    .modal-tab-btn {
+      height: 34px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: var(--transition-theme);
+    }
+
+    .modal-tab-btn.active {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .helper-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .data-action-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .data-action-card {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .data-action-text strong {
+      display: block;
+      font-size: 0.88rem;
+      margin-bottom: 2px;
+    }
+
+    .data-action-text span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 11px 15px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      pointer-events: auto;
+      animation: toastIn 0.2s ease-out;
+      max-width: 340px;
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .stats-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header-inner {
+        padding: 10px 14px;
+      }
+
+      .container {
+        padding: 18px 14px 56px;
+      }
+
+      .hero-card {
+        padding: 20px 18px;
+      }
+
+      .qna-card {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-accent-glow" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand" id="top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.5v13.5" />
+            <path d="M7.5 6.5h9" />
+            <path d="M6 10.5h12" />
+            <circle cx="8.8" cy="18.2" r="2.7" />
+            <circle cx="15.2" cy="18.2" r="2.7" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title" data-i18n="brandTitle">핏빛 구원</span>
+          <span class="brand-sub" data-i18n="brandSub">Blood Salvation · Q&amp;A Archive</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <button type="button" class="pill-btn" id="openNicknameBtn" data-i18n-title="nicknameBtnTitle" title="닉네임 설정">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span data-i18n="nicknamePrefix">닉네임:</span>
+          <span class="nickname-value" id="headerNicknameText">익명</span>
+        </button>
+
+        <div class="lang-switch" role="group" data-i18n-aria="langSwitchLabel" aria-label="언어 설정">
+          <button type="button" class="lang-btn active" data-lang-choice="kr" aria-pressed="true">KR</button>
+          <button type="button" class="lang-btn" data-lang-choice="en" aria-pressed="false">EN</button>
+        </div>
+
+        <button type="button" class="pill-btn theme-toggle-btn" id="themeToggleBtn" data-i18n-aria="themeToggleAria" aria-label="화이트/다크 모드 전환">
+          <span id="themeIconWrap" aria-hidden="true"></span>
+          <span id="themeLabelText">다크 모드</span>
+        </button>
+
+        <button type="button" class="pill-btn" id="openAuthorModalBtn" data-i18n-title="adminBtnTitle" title="어드민(이월) 인증 및 보안 관리">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span id="authorBtnText">어드민 · 이월</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero / Warehouse Intro -->
+    <section class="hero-card" aria-labelledby="heroTitle">
+      <div class="hero-top">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">
+            <span>IWol's Archive</span>
+            <span>·</span>
+            <span data-i18n="heroEyebrowWork">핏빛 구원 / Blood Salvation</span>
+          </div>
+          <h1 class="hero-heading" id="heroTitle" data-i18n="heroHeading">핏빛 구원 Q&amp;A 저장소</h1>
+          <p class="hero-desc" id="heroDescHtml"></p>
+        </div>
+
+        <div class="hero-cta-group">
+          <button type="button" class="btn-primary" id="toggleComposerBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span data-i18n="askBtn">질문 작성하기</span>
+          </button>
+          <button type="button" class="btn-secondary" id="heroNicknameBtn">
+            <span data-i18n="setNicknameBtn">닉네임 설정</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-row" data-i18n-aria="statsAria" aria-label="QnA 창고 현황">
+        <div class="stat-item">
+          <span class="stat-label" data-i18n="statTotalLabel">전체 질문</span>
+          <span class="stat-val" id="statTotal">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label" data-i18n="statAnsweredLabel">답변 완료</span>
+          <span class="stat-val" id="statAnswered">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label" data-i18n="statPendingLabel">답변 대기</span>
+          <span class="stat-val" id="statPending">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label" data-i18n="statSecretLabel">비밀글</span>
+          <span class="stat-val" id="statSecret">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Admin Mode Banner -->
+    <div class="author-banner" id="authorBanner" role="status">
+      <div class="author-banner-info">
+        <span>🛡️</span>
+        <span id="authorBannerText"></span>
+        <span class="session-timer-pill" id="sessionTimerPill">15:00</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-secondary btn-sm" id="bannerSecurityBtn" data-i18n="adminSecurityBtn">보안 설정</button>
+        <button type="button" class="btn-secondary btn-sm btn-danger" id="bannerLogoutAuthorBtn" data-i18n="adminLockNowBtn">즉시 잠금</button>
+      </div>
+    </div>
+
+    <!-- Question Composer -->
+    <section class="composer-card" id="composerCard" aria-labelledby="composerHeading">
+      <div class="composer-header">
+        <h2 class="composer-title" id="composerHeading">
+          <span>✉️</span>
+          <span data-i18n="composerHeading">새 질문 남기기</span>
+        </h2>
+        <button type="button" class="btn-secondary btn-sm" id="closeComposerBtn" data-i18n="closeBtn">닫기</button>
+      </div>
+
+      <form id="questionForm" novalidate>
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="form-label">
+              <span data-i18n="authorNicknameLabel">작성자 닉네임</span>
+            </label>
+            <div class="nickname-inline-box">
+              <div class="nickname-inline-display">
+                <span id="composerNicknamePreview">익명의 독자</span>
+                <button type="button" class="btn-secondary btn-sm" id="composerChangeNickBtn" data-i18n="changeBtn">변경</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="questionCategory" data-i18n="categoryLabel">카테고리</label>
+            <select id="questionCategory" class="select-control">
+              <option value="작품·세계관" data-cat-opt="작품·세계관">작품·세계관</option>
+              <option value="캐릭터" data-cat-opt="캐릭터">캐릭터</option>
+              <option value="집필·비하인드" data-cat-opt="집필·비하인드">집필·비하인드</option>
+              <option value="응원·자유" data-cat-opt="응원·자유">응원·자유</option>
+              <option value="기타" data-cat-opt="기타">기타</option>
+              <option value="공지" id="noticeCategoryOption" hidden data-cat-opt="공지_admin">공지·안내 (이월 전용)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="questionTitle" data-i18n="questionTitleLabel">질문 제목</label>
+          <input type="text" id="questionTitle" class="input-control" maxlength="80" data-i18n-placeholder="questionTitlePh" placeholder="질문을 한눈에 알아볼 수 있는 제목을 적어주세요." required />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="questionBody">
+            <span data-i18n="questionBodyLabel">질문 내용</span>
+            <span class="char-counter" id="questionCharCount">0 / 1500</span>
+          </label>
+          <textarea id="questionBody" class="textarea-control" maxlength="1500" data-i18n-placeholder="questionBodyPh" placeholder="작가 이월에게 궁금한 내용을 자유롭게 작성해 주세요." required></textarea>
+        </div>
+
+        <div class="secret-toggle-box" id="composerSecretBox">
+          <label class="checkbox-row" for="composerSecretToggle">
+            <input type="checkbox" id="composerSecretToggle" />
+            <span><strong data-i18n="secretToggleLabel">🔒 비밀글로 작성하기</strong></span>
+          </label>
+          <p class="secret-hint" data-i18n="secretHint">비밀글은 비밀번호를 입력한 본인과 어드민 이월만 제목·내용·답변을 열람할 수 있습니다.</p>
+
+          <div class="secret-password-row" id="composerSecretRow">
+            <div class="secret-password-col">
+              <label class="form-label" for="composerSecretPassword" data-i18n="secretPwLabel">열람 비밀번호 (4자 이상)</label>
+              <div class="password-input-wrap">
+                <input type="password" id="composerSecretPassword" class="input-control" maxlength="32" data-i18n-placeholder="secretPwPh" placeholder="비밀번호 4자 이상 입력" autocomplete="new-password" />
+                <button type="button" class="eye-btn" data-toggle-pw="composerSecretPassword" data-i18n-aria="togglePwAria" aria-label="비밀번호 표시 전환">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+            </div>
+            <div class="secret-password-col">
+              <label class="form-label" for="composerSecretPasswordConfirm" data-i18n="secretPwConfirmLabel">비밀번호 확인</label>
+              <div class="password-input-wrap">
+                <input type="password" id="composerSecretPasswordConfirm" class="input-control" maxlength="32" data-i18n-placeholder="secretPwConfirmPh" placeholder="비밀번호를 한 번 더 입력" autocomplete="new-password" />
+                <button type="button" class="eye-btn" data-toggle-pw="composerSecretPasswordConfirm" data-i18n-aria="togglePwConfirmAria" aria-label="비밀번호 확인 표시 전환">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="composerFormError" class="form-error" role="alert" aria-live="polite"></div>
+
+        <div class="composer-footer" style="margin-top:12px;">
+          <span style="font-size:0.81rem; color:var(--text-muted);" id="composerAuthorNote" data-i18n="composerStorageNote">
+            등록한 질문은 현재 브라우저 QnA 창고에 즉시 보관됩니다.
+          </span>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-secondary" id="resetComposerBtn" data-i18n="resetBtn">초기화</button>
+            <button type="submit" class="btn-primary" data-i18n="submitQuestionBtn">질문 등록하기</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Search, Filter & Sort Toolbar -->
+    <section class="toolbar" data-i18n-aria="toolbarAria" aria-label="QnA 검색 및 필터">
+      <div class="toolbar-top">
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="searchInput" class="search-input" autocomplete="off" data-i18n-placeholder="searchPh" placeholder="검색" />
+          <button type="button" class="search-clear" id="searchClearBtn" data-i18n-aria="searchClearAria" aria-label="검색어 지우기">×</button>
+        </div>
+
+        <div class="toolbar-selects">
+          <select id="categoryFilter" class="select-control" autocomplete="off" data-i18n-aria="categoryFilterAria" aria-label="카테고리 필터">
+            <option value="all" data-cat-opt="all">전체 카테고리</option>
+            <option value="공지" data-cat-opt="공지">공지</option>
+            <option value="작품·세계관" data-cat-opt="작품·세계관">작품·세계관</option>
+            <option value="캐릭터" data-cat-opt="캐릭터">캐릭터</option>
+            <option value="집필·비하인드" data-cat-opt="집필·비하인드">집필·비하인드</option>
+            <option value="응원·자유" data-cat-opt="응원·자유">응원·자유</option>
+            <option value="기타" data-cat-opt="기타">기타</option>
+          </select>
+
+          <select id="sortSelect" class="select-control" autocomplete="off" data-i18n-aria="sortAria" aria-label="정렬 기준">
+            <option value="newest" data-i18n="sortNewest">최신순</option>
+            <option value="oldest" data-i18n="sortOldest">오래된순</option>
+            <option value="answered" data-i18n="sortAnswered">답변완료 우선</option>
+            <option value="pending" data-i18n="sortPending">답변대기 우선</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-tabs" role="tablist" data-i18n-aria="statusFilterAria" aria-label="상태 필터">
+        <button type="button" class="filter-tab active" data-status-filter="all" role="tab" aria-selected="true" data-i18n="tabAll">전체</button>
+        <button type="button" class="filter-tab" data-status-filter="answered" role="tab" aria-selected="false" data-i18n="tabAnswered">답변 완료</button>
+        <button type="button" class="filter-tab" data-status-filter="pending" role="tab" aria-selected="false" data-i18n="tabPending">답변 대기</button>
+        <button type="button" class="filter-tab" data-status-filter="secret" role="tab" aria-selected="false" data-i18n="tabSecret">🔒 비밀글</button>
+        <button type="button" class="filter-tab" data-status-filter="mine" role="tab" aria-selected="false" data-i18n="tabMine">내 질문</button>
+      </div>
+    </section>
+
+    <!-- QnA Warehouse Feed -->
+    <section class="qna-list" id="qnaList" aria-live="polite"></section>
+
+    <footer class="site-footer">
+      <span data-i18n="footerBrand">© 이월 · Blood Salvation Q&amp;A Archive</span>
+      <button type="button" class="footer-story-btn" id="footerStoryBtn" data-i18n-title="footerStoryTitle" title="클릭하여 다른 이야기 보기"></button>
+    </footer>
+  </main>
+
+  <!-- Nickname Settings Modal -->
+  <div class="modal-backdrop" id="nicknameModal" role="dialog" aria-modal="true" aria-labelledby="nicknameModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="nicknameModalTitle">
+          <span>👤</span>
+          <span data-i18n="nicknameModalTitle">닉네임 설정</span>
+        </h2>
+        <button type="button" class="modal-close" data-close-modal="nicknameModal" data-i18n-aria="closeBtn" aria-label="닫기">✕</button>
+      </div>
+
+      <form id="nicknameForm" novalidate>
+        <div class="helper-box" data-i18n="nicknameHelper">
+          QnA 창고에서 질문을 남길 때 표시될 닉네임을 설정합니다. 설정한 닉네임은 브라우저에 저장되어 다음 방문 시에도 유지됩니다.
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="nicknameInput">
+            <span data-i18n="nicknameInputLabel">사용할 닉네임 (최대 20자)</span>
+            <button type="button" class="btn-secondary btn-sm" id="randomNicknameBtn" data-i18n="randomNicknameBtn">🎲 랜덤 추천</button>
+          </label>
+          <input type="text" id="nicknameInput" class="input-control" maxlength="20" data-i18n-placeholder="nicknameInputPh" placeholder="비워두면 '익명의 독자'로 표시됩니다" />
+          <div id="nicknameError" class="form-error" role="alert"></div>
+        </div>
+
+        <label class="checkbox-row" for="syncPastNicknameCheck" style="font-size:0.85rem; color:var(--text-secondary);">
+          <input type="checkbox" id="syncPastNicknameCheck" />
+          <span data-i18n="syncPastNickname">이 브라우저에서 내가 작성한 기존 질문의 닉네임도 함께 변경</span>
+        </label>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="resetNicknameBtn" data-i18n="resetAnonBtn">익명으로 초기화</button>
+          <button type="submit" class="btn-primary" data-i18n="saveNicknameBtn">닉네임 저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Security & Management Modal (이월) -->
+  <div class="modal-backdrop" id="authorModal" role="dialog" aria-modal="true" aria-labelledby="authorModalTitle">
+    <div class="modal-dialog" style="max-width:520px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="authorModalTitle">
+          <span>🛡️</span>
+          <span data-i18n="adminModalTitle">어드민 · 이월 보안 관리</span>
+        </h2>
+        <button type="button" class="modal-close" data-close-modal="authorModal" data-i18n-aria="closeBtn" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="modal-tabs" id="adminModalTabs" role="tablist" hidden>
+        <button type="button" class="modal-tab-btn active" id="tabBtnAuthorAuth" data-modal-tab="authorAuthPane" data-i18n="adminTabSecurity">보안 설정</button>
+        <button type="button" class="modal-tab-btn" id="tabBtnWarehouseData" data-modal-tab="warehouseDataPane" data-i18n="adminTabAudit">감사 로그 · 초기화</button>
+      </div>
+
+      <!-- Tab 1: Admin Auth & Security Settings -->
+      <div id="authorAuthPane">
+        <div id="authorAuthContent"></div>
+      </div>
+
+      <!-- Tab 2: Admin-Only Audit Log & Reset (visible ONLY when authenticated as 이월) -->
+      <div id="warehouseDataPane" hidden>
+        <div id="adminAuditAndResetContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Post Modal -->
+  <div class="modal-backdrop" id="editPostModal" role="dialog" aria-modal="true" aria-labelledby="editPostModalTitle">
+    <div class="modal-dialog" style="max-width:540px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="editPostModalTitle">
+          <span>✏️</span>
+          <span data-i18n="editModalTitle">질문 수정</span>
+        </h2>
+        <button type="button" class="modal-close" data-close-modal="editPostModal" data-i18n-aria="closeBtn" aria-label="닫기">✕</button>
+      </div>
+
+      <form id="editPostForm" novalidate>
+        <input type="hidden" id="editPostId" />
+        <div class="form-field">
+          <label class="form-label" for="editPostCategory" data-i18n="categoryLabel">카테고리</label>
+          <select id="editPostCategory" class="select-control">
+            <option value="공지" id="editNoticeCategoryOption" data-cat-opt="공지">공지</option>
+            <option value="작품·세계관" data-cat-opt="작품·세계관">작품·세계관</option>
+            <option value="캐릭터" data-cat-opt="캐릭터">캐릭터</option>
+            <option value="집필·비하인드" data-cat-opt="집필·비하인드">집필·비하인드</option>
+            <option value="응원·자유" data-cat-opt="응원·자유">응원·자유</option>
+            <option value="기타" data-cat-opt="기타">기타</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="editPostTitle" data-i18n="questionTitleLabel">질문 제목</label>
+          <input type="text" id="editPostTitle" class="input-control" maxlength="80" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="editPostBody" data-i18n="questionBodyLabel">질문 내용</label>
+          <textarea id="editPostBody" class="textarea-control" maxlength="1500" required></textarea>
+        </div>
+
+        <div class="secret-toggle-box" id="editSecretBox">
+          <label class="checkbox-row" for="editSecretToggle">
+            <input type="checkbox" id="editSecretToggle" />
+            <span><strong data-i18n="editSecretToggle">🔒 비밀글 상태 유지/설정</strong></span>
+          </label>
+          <div class="secret-password-row" id="editSecretRow">
+            <div class="secret-password-col">
+              <label class="form-label" for="editSecretPassword" data-i18n="editSecretPwLabel">새 비밀번호 (변경 시에만 입력, 4자 이상)</label>
+              <div class="password-input-wrap">
+                <input type="password" id="editSecretPassword" class="input-control" maxlength="32" data-i18n-placeholder="editSecretPwPh" placeholder="기존 비밀번호 유지 시 비워두기" autocomplete="new-password" />
+                <button type="button" class="eye-btn" data-toggle-pw="editSecretPassword" data-i18n-aria="togglePwAria" aria-label="비밀번호 표시 전환">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="editPostError" class="form-error" role="alert"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal="editPostModal" data-i18n="cancelBtn">취소</button>
+          <button type="submit" class="btn-primary" data-i18n="saveEditBtn">수정 완료</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Dialog Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-dialog" style="max-width:400px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirmModalTitle">확인</h2>
+        <button type="button" class="modal-close" data-close-modal="confirmModal" data-i18n-aria="closeBtn" aria-label="닫기">✕</button>
+      </div>
+      <p id="confirmModalMessage" style="margin:0 0 18px; color:var(--text-secondary); font-size:0.93rem; line-height:1.55;"></p>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" data-close-modal="confirmModal" data-i18n="cancelBtn">취소</button>
+        <button type="button" class="btn-primary" id="confirmModalOkBtn" data-i18n="confirmBtn">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- Storage Keys ---
+      const STORAGE_KEYS = {
+        theme: 'iwol_qna_theme_v1',
+        lang: 'iwol_qna_lang_v1',
+        nickname: 'iwol_qna_nickname_v1',
+        posts: 'iwol_qna_posts_v1',
+        clientId: 'iwol_qna_client_id_v1',
+        authorAuth: 'iwol_qna_author_auth_v1',
+        adminGuard: 'iwol_qna_admin_guard_v2',
+        auditLog: 'iwol_qna_audit_v2'
+      };
+
+      const ADMIN_NAME = '이월';
+      const ADMIN_KDF_ITERATIONS = 10000;
+      const SECRET_KDF_ITERATIONS = 4000;
+      const MAX_FAILED_ATTEMPTS = 5;
+      const LOCKOUT_DURATIONS_SEC = [30, 60, 300];
+      const WEAK_PASSWORDS = new Set([
+        '12345678', '87654321', '00000000', '11111111',
+        'password', 'password1', 'qwerty12', 'qwertyui',
+        'iwol1234', 'admin123', 'admin1234', 'blood123'
+      ]);
+
+      // --- Full KR / EN Internationalization Dictionary ---
+      const I18N = {
+        kr: {
+          pageTitle: 'Blood Salvation',
+          brandTitle: '핏빛 구원',
+          brandSub: 'Blood Salvation · Q&A Archive',
+          nicknameBtnTitle: '닉네임 설정',
+          nicknamePrefix: '닉네임:',
+          defaultNickname: '익명',
+          langSwitchLabel: '언어 설정',
+          themeToggleAria: '화이트/다크 모드 전환',
+          darkMode: '다크 모드',
+          lightMode: '화이트 모드',
+          toastDark: '다크 모드로 전환했습니다.',
+          toastLight: '화이트 모드로 전환했습니다.',
+          toastLang: '언어를 한국어(KR)로 변경했습니다.',
+          adminBtnTitle: '어드민(이월) 인증 및 보안 관리',
+          adminBtnIdle: '어드민 · 이월',
+          adminBtnActive: '인증',
+          heroEyebrowWork: '핏빛 구원 / Blood Salvation',
+          heroHeading: '핏빛 구원 Q&A 저장소',
+          heroDescHtml: '작가 이월의 작품 <핏빛 구원> Q&A 저장소 입니다. 작가 이월에 관한 사적인 질문, 기타 질문들 또한 받습니다. 원하시는 경우 <strong>비밀글</strong>로 질문을 남기실 수 있습니다.',
+          askBtn: '질문 작성하기',
+          setNicknameBtn: '닉네임 설정',
+          statsAria: 'Q&A 저장소 현황',
+          statTotalLabel: '전체 질문',
+          statAnsweredLabel: '답변 완료',
+          statPendingLabel: '답변 대기',
+          statSecretLabel: '비밀글',
+          adminBannerHtml: '<strong>어드민</strong> 모드가 활성화되어 있습니다.',
+          adminSecurityBtn: '보안 설정',
+          adminLockNowBtn: '즉시 잠금',
+          composerHeading: '질문 작성',
+          closeBtn: '닫기',
+          authorNicknameLabel: '작성자 닉네임',
+          changeBtn: '변경',
+          categoryLabel: '카테고리',
+          questionTitleLabel: '질문 제목',
+          questionTitlePh: '제목을 적어주세요.',
+          questionBodyLabel: '질문 내용',
+          questionBodyPh: '내용을 자유롭게 작성해 주세요.',
+          secretToggleLabel: '🔒 비밀글로 작성하기',
+          secretHint: '비밀번호를 입력한 본인과 관계자만이 제목·내용·답변을 열람할 수 있습니다.',
+          secretPwLabel: '열람 비밀번호 (4자 이상)',
+          secretPwPh: '비밀번호 4자 이상 입력',
+          secretPwConfirmLabel: '비밀번호 확인',
+          secretPwConfirmPh: '비밀번호를 한 번 더 입력',
+          togglePwAria: '비밀번호 표시 전환',
+          togglePwConfirmAria: '비밀번호 확인 표시 전환',
+          composerStorageNote: '등록한 질문은 브라우저에 즉시 보관됩니다.',
+          resetBtn: '초기화',
+          submitQuestionBtn: '등록',
+          toolbarAria: 'QnA 검색 및 필터',
+          searchPh: '검색',
+          searchClearAria: '검색어 지우기',
+          categoryFilterAria: '카테고리 필터',
+          sortAria: '정렬 기준',
+          sortNewest: '최신순',
+          sortOldest: '오래된순',
+          sortAnswered: '답변완료 우선',
+          sortPending: '답변대기 우선',
+          statusFilterAria: '상태 필터',
+          tabAll: '전체',
+          tabAnswered: '답변 완료',
+          tabPending: '답변 대기',
+          tabSecret: '🔒 비밀글',
+          tabMine: '내 질문',
+          footerBrand: '© 이월 · Blood Salvation Q&A Archive',
+          footerNote: 'RND 내용',
+          footerStories: [
+            '좋은 하루신가요?',
+            '책 읽기 딱 좋은 날씨죠?',
+            '오늘은 무엇을 하실 생각이신가요?',
+            '이곳에 오신 것을 환영합니다.',
+            '오, 반갑습니다.',
+            '메롱'
+          ],
+          nicknameModalTitle: '닉네임 설정',
+          nicknameHelper: '질문을 남기실 때 표시될 닉네임을 설정합니다. 설정한 닉네임은 브라우저에 유지됩니다.',
+          nicknameInputLabel: '사용할 닉네임 (최대 20자)',
+          randomNicknameBtn: '무작위 닉네임',
+          nicknameInputPh: '비워두면 \'익명\'으로 표시됩니다',
+          syncPastNickname: '작성한 기존 질문의 닉네임도 함께 변경',
+          resetAnonBtn: '익명으로 초기화',
+          saveNicknameBtn: '닉네임 저장',
+          adminModalTitle: '어드민 · 이월 보안 관리',
+          adminTabSecurity: '보안 설정',
+          adminTabAudit: '감사 로그 · 초기화',
+          editModalTitle: '질문 수정',
+          editSecretToggle: '🔒 비밀글 상태 유지/설정',
+          editSecretPwLabel: '새 비밀번호 (변경 시에만 입력, 4자 이상)',
+          editSecretPwPh: '기존 비밀번호 유지 시 비워두기',
+          cancelBtn: '취소',
+          saveEditBtn: '수정 완료',
+          confirmBtn: '확인',
+          categories: {
+            all: '전체 카테고리',
+            '공지': '공지',
+            '공지_admin': '공지·안내 (이월 전용)',
+            '작품·세계관': '작품·세계관',
+            '캐릭터': '캐릭터',
+            '집필·비하인드': '집필·비하인드',
+            '응원·자유': '응원·자유',
+            '기타': '기타'
+          },
+          randomNicknames: [
+            '독자', '고전 사랑꾼', '사서', '인디 사랑꾼', '활자 중독자',
+            '출판 업계의 빛', '선한 자', '위대한 친구', '명언 인용꾼', '메롱', '망고 씨'
+          ],
+          emptyStateText: '조건에 맞는 질문이 아직 없습니다.',
+          resetFiltersBtn: '필터 초기화',
+          badgePin: '📌 고정',
+          badgeSecretLocked: '🔒 비밀글',
+          badgeSecretUnlocked: '🔓 비밀글(열람됨)',
+          badgeDone: '답변 완료',
+          badgeWait: '답변 대기',
+          lockedTitle: '비밀글입니다.',
+          lockedDesc: '작성자가 설정한 비밀번호를 입력하거나 어드민 이월 인증 후 질문과 답변을 열람할 수 있습니다.',
+          unlockInputPh: '비밀번호 입력',
+          unlockBtn: '열람하기',
+          relockBtn: '🔒 다시 잠그기',
+          pinBtn: '📌 상단 고정',
+          unpinBtn: '고정 해제',
+          editBtn: '✏️ 수정',
+          deleteBtn: '🗑️ 삭제',
+          editReplyBtn: '답변 수정',
+          deleteReplyBtn: '답변 삭제',
+          writeReplyBtn: '✒️ 답변 작성',
+          pendingReplyMsg: '아직 관계자의 답변을 기다리고 있습니다.',
+          replyEditorLabel: '✒️ 관계자 공식 답변 작성',
+          replyEditorPh: '독자의 질문에 남길 답변을 작성하세요.',
+          saveReplyBtn: '답변 저장',
+          errTitleReq: '질문 제목을 입력해 주세요.',
+          errBodyReq: '질문 내용을 입력해 주세요.',
+          errSecretPwLen: '비밀글 비밀번호는 4자 이상 입력해 주세요.',
+          errSecretPwMatch: '비밀글 비밀번호 확인이 일치하지 않습니다.',
+          errReservedNick: '관계자 공식 명칭은 인증 후 사용할 수 있습니다.',
+          errUnlockEmpty: '비밀번호를 입력해 주세요.',
+          errUnlockWrong: '비밀번호가 일치하지 않습니다.',
+          errReplyEmpty: '답변 내용을 입력해 주세요.',
+          errEditReq: '제목과 내용을 모두 입력해 주세요.',
+          errEditSecretNeedPw: '비밀글로 전환하려면 4자 이상의 비밀번호를 입력해 주세요.',
+          toastPostedSecret: '🔒 비밀글이 등록되었습니다. 비밀번호 입력 후 열람할 수 있습니다.',
+          toastPostedPublic: '질문이 QnA 창고에 등록되었습니다.',
+          toastNickReset: '닉네임을 익명으로 초기화했습니다.',
+          toastNickSaved: '닉네임이 "{nick}"(으)로 설정되었습니다.',
+          toastUnlocked: '🔓 비밀글이 열람되었습니다.',
+          toastRelocked: '🔒 비밀글을 다시 잠갔습니다.',
+          toastPinned: '📌 게시물을 상단에 고정했습니다.',
+          toastUnpinned: '상단 고정을 해제했습니다.',
+          toastReplySaved: '관계자의 답변이 저장되었습니다.',
+          toastReplyDeleted: '답변을 삭제했습니다.',
+          toastEdited: '질문을 수정했습니다.',
+          toastDeleted: '질문을 삭제했습니다.',
+          confirmDeleteReplyTitle: '답변 삭제',
+          confirmDeleteReplyMsg: '이 질문에 등록된 관계자의 답변을 삭제하시겠습니까?',
+          confirmDeletePostTitle: '질문 삭제',
+          confirmDeletePostMsg: '이 질문을 Q&A 창고에서 완전히 삭제하시겠습니까?',
+          // Admin Security Strings
+          secSetupIntro: '<strong>어드민(이월)</strong> 최초 보안 설정입니다. 답변 작성, 비밀글 열람 및 창고 관리를 위해 강력한 비밀번호(8자 이상, 영문·숫자·특수문자 중 2종 이상 조합)를 설정해 주세요.',
+          secNewPwLabel: '어드민 비밀번호 (8자 이상 조합)',
+          secNewPwPh: '예: 영문+숫자 또는 특수문자 8자 이상',
+          secConfirmPwLabel: '비밀번호 확인',
+          secConfirmPwPh: '비밀번호를 한 번 더 입력',
+          secSetupSubmit: '보안 설정 완료 및 비상 복구 키 발급',
+          secWeak: '약함',
+          secMedium: '보통',
+          secStrong: '강함',
+          secErrPwRules: '비밀번호는 8자 이상이며 영문·숫자·특수문자 중 2종 이상을 포함해야 합니다.',
+          secErrPwCommon: '추측하기 쉬운 비밀번호는 사용할 수 없습니다.',
+          secErrPwMismatch: '비밀번호 확인이 일치하지 않습니다.',
+          secRecoveryIssuedTitle: '비상 복구 키가 발급되었습니다',
+          secRecoveryIssuedDesc: '비밀번호를 분실했을 때 어드민 계정을 복구할 수 있는 <strong>1회용 비상 복구 키</strong>입니다. 창을 닫기 전에 안전한 곳에 복사해 보관해 주세요. (다시 표시되지 않습니다)',
+          secCopyBtn: '복구 키 복사',
+          secCopied: '비상 복구 키를 클립보드에 복사했습니다.',
+          secConfirmSavedCheck: '비상 복구 키를 안전하게 보관했습니다.',
+          secEnterAdminBtn: '이월 모드로 들어가기',
+          secErrMustCheckSaved: '복구 키 보관 확인 체크박스를 선택해 주세요.',
+          secLoginIntro: '어드민 <strong>이월</strong> 인증이 필요합니다. 보안을 위해 5회 연속 실패 시 단계별 접속 잠금(30초 → 60초 → 5분)이 적용됩니다.',
+          secLoginPwLabel: '어드민 비밀번호',
+          secLoginPwPh: '비밀번호 입력',
+          secLoginPinLabel: '2차 보안 PIN',
+          secLoginPinPh: '설정된 2차 PIN 입력 (4~8자리 숫자)',
+          secLoginBtn: '어드민(이월) 인증',
+          secForgotLink: '비밀번호를 잊으셨나요? 비상 복구 키로 재설정',
+          secBackToLogin: '로그인 화면으로 돌아가기',
+          secLockoutMsg: '보안 잠금 활성화됨: {sec}초 후 다시 시도할 수 있습니다.',
+          secErrWrongLogin: '어드민 비밀번호가 일치하지 않습니다. (잠금 전 남은 시도: {rem}회)',
+          secErrWrongPin: '2차 보안 PIN이 일치하지 않습니다. (잠금 전 남은 시도: {rem}회)',
+          secToastLoginOk: '어드민 이월 모드로 로그인했습니다.',
+          secToastLogout: '어드민 이월 모드를 잠갔습니다.',
+          secToastAutoLock: '보안 유지를 위해 어드민(이월) 세션이 자동 잠금되었습니다.',
+          secRecoveryResetIntro: '초기 설정 시 발급된 <strong>비상 복구 키</strong>를 입력해 비밀번호를 재설정합니다. 재설정 시 기존 2차 PIN은 초기화되며 새 복구 키가 발급됩니다.',
+          secRecoveryInputLabel: '비상 복구 키',
+          secRecoveryInputPh: 'IWOL-XXXX-XXXX-XXXX',
+          secRecoverySubmit: '복구 키 확인 및 비밀번호 재설정',
+          secErrWrongRecovery: '비상 복구 키가 일치하지 않습니다. (남은 시도: {rem}회)',
+          secActiveHeader: '<strong>어드민</strong> 인증 세션 활성 중 · PBKDF2-SHA256(10,000회) 보호',
+          secTimeoutLabel: '세션 자동 잠금 시간',
+          secTimeoutMins: '{min}분 비활동 시 자동 잠금',
+          secChangePwTitle: '어드민 비밀번호 변경',
+          secCurrentPwLabel: '현재 어드민 비밀번호',
+          secCurrentPwPh: '현재 비밀번호 입력',
+          secNewChangePwLabel: '새 어드민 비밀번호 (8자 이상 조합)',
+          secChangePwBtn: '비밀번호 변경',
+          secErrWrongCurrentPw: '현재 비밀번호가 일치하지 않습니다.',
+          secToastPwChanged: '어드민 비밀번호를 안전하게 변경했습니다.',
+          secPinTitle: '2차 보안 PIN (선택)',
+          secPinEnabledDesc: '현재 로그인 시 비밀번호 + 2차 PIN을 모두 요구하고 있습니다.',
+          secPinDisabledDesc: '활성화하면 로그인 시 비밀번호 외에 4~8자리 숫자 PIN을 추가로 확인합니다.',
+          secPinInputLabel: '새 2차 PIN (4~8자리 숫자)',
+          secPinEnableBtn: '2차 PIN 활성화',
+          secPinDisableBtn: '2차 PIN 해제',
+          secErrPinFormat: '2차 PIN은 4~8자리의 숫자로 입력해 주세요.',
+          secToastPinEnabled: '2차 보안 PIN이 활성화되었습니다.',
+          secToastPinDisabled: '2차 보안 PIN을 해제했습니다.',
+          secRegenRecoveryTitle: '비상 복구 키 재발급',
+          secRegenRecoveryDesc: '기존 복구 키를 무효화하고 새 비상 복구 키를 발급합니다. (현재 비밀번호 확인 필요)',
+          secRegenRecoveryBtn: '새 복구 키 발급',
+          secAuditTitle: '최근 보안 활동 로그',
+          secAuditEmpty: '기록된 보안 활동이 없습니다.',
+          secDangerZoneTitle: '창고 데이터 관리 (어드민 전용)',
+          secRestoreTitle: '기본 샘플 QnA 복원',
+          secRestoreDesc: '초기 안내 및 예시 게시물 상태로 되돌립니다.',
+          secRestoreBtn: '샘플 복원',
+          secClearTitle: 'QnA 목록 전체 삭제',
+          secClearDesc: '모든 질문과 답변을 영구 삭제합니다.',
+          secClearBtn: '전체 삭제',
+          secVerifyActionPwPrompt: '데이터 변경을 확정하려면 현재 어드민 비밀번호를 입력해 주세요.',
+          secToastSampleRestored: '기본 샘플 QnA 데이터로 복원했습니다.',
+          secToastClearedAll: '모든 QnA 게시물을 삭제했습니다.',
+          auditLabels: {
+            setup: '어드민 초기 보안 설정 완료',
+            login_success: '어드민(이월) 로그인 성공',
+            login_fail: '어드민 로그인 실패',
+            lockout: '5회 실패로 브루트포스 잠금 발동',
+            logout: '어드민 수동 잠금(로그아웃)',
+            autolock: '비활동 세션 자동 잠금',
+            pw_change: '어드민 비밀번호 변경',
+            pin_enable: '2차 보안 PIN 활성화',
+            pin_disable: '2차 보안 PIN 해제',
+            recovery_reset: '비상 복구 키로 비밀번호 재설정',
+            recovery_regen: '비상 복구 키 재발급',
+            data_restore: '기본 샘플 QnA 복원 실행',
+            data_clear: 'QnA 전체 삭제 실행'
+          }
+        },
+        en: {
+          pageTitle: "Blood Salvation",
+          brandTitle: "Blood Salvation Q&A Archive",
+          brandSub: 'Blood Salvation · Q&A Archive',
+          nicknameBtnTitle: 'Nickname Settings',
+          nicknamePrefix: 'Nickname:',
+          defaultNickname: 'Anonymous',
+          langSwitchLabel: 'Language setting',
+          themeToggleAria: 'Toggle Light / Dark Mode',
+          darkMode: 'Dark Mode',
+          lightMode: 'Light Mode',
+          toastDark: 'Switched to Dark Mode.',
+          toastLight: 'Switched to Light Mode.',
+          toastLang: 'Language switched to English (EN).',
+          adminBtnTitle: 'Admin (이월) Authentication & Security',
+          adminBtnIdle: 'Admin · 이월',
+          adminBtnActive: '이월 ✓',
+          heroEyebrowWork: 'Blood Salvation / Blood Salvation',
+          heroHeading: "Blood Salvation Q&A Archive",
+          heroDescHtml: 'This is the Q&amp;A archive for author IWol’s work, <Blood Salvation>. Questions about author IWol personally, as well as other questions, are also welcome. If you wish, you may submit your question as a <strong>Secret Post</strong>.',
+          askBtn: 'Ask a Question',
+          setNicknameBtn: 'Set Nickname',
+          statsAria: 'QnA Archive Statistics',
+          statTotalLabel: 'Total',
+          statAnsweredLabel: 'Answered',
+          statPendingLabel: 'Pending',
+          statSecretLabel: 'Secret',
+          adminBannerHtml: '<strong>Admin 이월</strong> mode is active. You can view secret posts, reply, pin notices, and manage security.',
+          adminSecurityBtn: 'Security',
+          adminLockNowBtn: 'Lock Now',
+          composerHeading: 'Ask a Question',
+          closeBtn: 'Close',
+          authorNicknameLabel: 'Your Nickname',
+          changeBtn: 'Change',
+          categoryLabel: 'Category',
+          questionTitleLabel: 'Title',
+          questionTitlePh: 'Write a concise title for your question.',
+          questionBodyLabel: 'Question',
+          questionBodyPh: 'Ask 이월 anything you are curious about.',
+          secretToggleLabel: '🔒 Post as Secret',
+          secretHint: 'Only the passcode holder and Admin 이월 can view the title, question, and reply.',
+          secretPwLabel: 'Passcode (4+ chars)',
+          secretPwPh: 'Enter at least 4 characters',
+          secretPwConfirmLabel: 'Confirm Passcode',
+          secretPwConfirmPh: 'Re-enter passcode',
+          togglePwAria: 'Toggle password visibility',
+          togglePwConfirmAria: 'Toggle confirm password visibility',
+          composerStorageNote: 'Submitted questions are saved immediately to your browser archive.',
+          resetBtn: 'Reset',
+          submitQuestionBtn: 'Submit Question',
+          toolbarAria: 'Search and Filter QnA',
+          searchPh: 'Search title, body, reply, or nickname (locked secrets excluded)...',
+          searchClearAria: 'Clear search',
+          categoryFilterAria: 'Filter by category',
+          sortAria: 'Sort posts',
+          sortNewest: 'Newest',
+          sortOldest: 'Oldest',
+          sortAnswered: 'Answered First',
+          sortPending: 'Pending First',
+          statusFilterAria: 'Filter by status',
+          tabAll: 'All',
+          tabAnswered: 'Answered',
+          tabPending: 'Pending',
+          tabSecret: '🔒 Secret',
+          tabMine: 'My Posts',
+          footerBrand: '© IWol · Blood Salvation Q&A Archive',
+          footerNote: 'Saved in localStorage · KR / EN Supported',
+          footerStories: [
+            'How are you? Are you having a good day?',
+            'Its perfect weather for reading, right?',
+            'What are your plans for today?',
+            'Welcome here.',
+            'Oh, nice to see you.',
+            'Blah'
+          ],
+          nicknameModalTitle: 'Nickname Settings',
+          nicknameHelper: 'Set the nickname displayed when you post questions. It persists locally in your browser.',
+          nicknameInputLabel: 'Nickname (max 20 chars)',
+          randomNicknameBtn: '🎲 Random',
+          nicknameInputPh: "Leave blank for 'Anonymous Reader'",
+          syncPastNickname: 'Also update nickname on my previous posts in this browser',
+          resetAnonBtn: 'Reset to Anonymous',
+          saveNicknameBtn: 'Save Nickname',
+          adminModalTitle: 'Admin · 이월 Security',
+          adminTabSecurity: 'Security',
+          adminTabAudit: 'Audit Log · Reset',
+          editModalTitle: 'Edit Question',
+          editSecretToggle: '🔒 Keep / Enable Secret Post',
+          editSecretPwLabel: 'New Passcode (optional, 4+ chars)',
+          editSecretPwPh: 'Leave empty to keep existing passcode',
+          cancelBtn: 'Cancel',
+          saveEditBtn: 'Save Changes',
+          confirmBtn: 'Confirm',
+          categories: {
+            all: 'All Categories',
+            '공지': 'Notice',
+            '공지_admin': 'Notice (Admin 이월 Only)',
+            '작품·세계관': 'World & Lore',
+            '캐릭터': 'Characters',
+            '집필·비하인드': 'Writing & Notes',
+            '응원·자유': 'Support & Free',
+            '기타': 'Other'
+          },
+          randomNicknames: [
+            'Reader', 'Classics Lover', 'Librarian', 'Indie Lover', 'Print Addict',
+            'Publishing Savior', 'The Good One', 'Great Friend', 'Serial Quoter', 'Bleh', 'Mr. Mango'
+          ],
+          emptyStateText: 'No questions match your current filters.',
+          resetFiltersBtn: 'Reset Filters',
+          badgePin: '📌 Pinned',
+          badgeSecretLocked: '🔒 Secret',
+          badgeSecretUnlocked: '🔓 Secret (Unlocked)',
+          badgeDone: 'Answered',
+          badgeWait: 'Pending',
+          lockedTitle: 'Secret Post',
+          lockedDesc: 'Enter the post passcode or authenticate as Admin 이월 to view the question and reply.',
+          unlockInputPh: 'Enter passcode',
+          unlockBtn: 'Unlock',
+          relockBtn: '🔒 Lock Again',
+          pinBtn: '📌 Pin',
+          unpinBtn: 'Unpin',
+          editBtn: '✏️ Edit',
+          deleteBtn: '🗑️ Delete',
+          editReplyBtn: 'Edit Reply',
+          deleteReplyBtn: 'Delete Reply',
+          writeReplyBtn: '✒️ Write Reply',
+          pendingReplyMsg: 'Waiting for a reply from 이월.',
+          replyEditorLabel: '✒️ Official Reply by Admin 이월',
+          replyEditorPh: 'Write your reply to the reader.',
+          saveReplyBtn: 'Save Reply',
+          errTitleReq: 'Please enter a question title.',
+          errBodyReq: 'Please enter your question.',
+          errSecretPwLen: 'Secret passcode must be at least 4 characters.',
+          errSecretPwMatch: 'Secret passcode confirmation does not match.',
+          errReservedNick: 'The official admin name (이월) requires Admin authentication.',
+          errUnlockEmpty: 'Please enter the passcode.',
+          errUnlockWrong: 'Incorrect passcode.',
+          errReplyEmpty: 'Please enter a reply.',
+          errEditReq: 'Please fill in both title and question.',
+          errEditSecretNeedPw: 'Please enter at least 4 characters to make this post secret.',
+          toastPostedSecret: '🔒 Secret post submitted. Unlock it with your passcode.',
+          toastPostedPublic: 'Question submitted to the QnA archive.',
+          toastNickReset: 'Nickname reset to Anonymous Reader.',
+          toastNickSaved: 'Nickname updated to "{nick}".',
+          toastUnlocked: '🔓 Secret post unlocked.',
+          toastRelocked: '🔒 Secret post locked again.',
+          toastPinned: '📌 Post pinned to top.',
+          toastUnpinned: 'Post unpinned.',
+          toastReplySaved: 'Reply by 이월 saved.',
+          toastReplyDeleted: 'Reply deleted.',
+          toastEdited: 'Question updated.',
+          toastDeleted: 'Question deleted.',
+          confirmDeleteReplyTitle: 'Delete Reply',
+          confirmDeleteReplyMsg: 'Delete the reply from 이월 on this question?',
+          confirmDeletePostTitle: 'Delete Question',
+          confirmDeletePostMsg: 'Permanently delete this question from the QnA archive?',
+          secSetupIntro: 'Initial security setup for <strong>Admin 이월</strong>. Please create a strong password (8+ chars with at least 2 types among letters, numbers, and symbols).',
+          secNewPwLabel: 'Admin Password (8+ chars, mixed)',
+          secNewPwPh: 'Letters + digits or symbols (8+ chars)',
+          secConfirmPwLabel: 'Confirm Password',
+          secConfirmPwPh: 'Re-enter password',
+          secSetupSubmit: 'Complete Setup & Issue Recovery Key',
+          secWeak: 'Weak',
+          secMedium: 'Medium',
+          secStrong: 'Strong',
+          secErrPwRules: 'Password must be 8+ characters and combine at least 2 types (letters, digits, symbols).',
+          secErrPwCommon: 'Common or easily guessed passwords are not allowed.',
+          secErrPwMismatch: 'Password confirmation does not match.',
+          secRecoveryIssuedTitle: 'Emergency Recovery Key Issued',
+          secRecoveryIssuedDesc: 'This <strong>one-time Recovery Key</strong> resets your Admin password if forgotten. Copy and store it safely before closing—it will not be shown again.',
+          secCopyBtn: 'Copy Key',
+          secCopied: 'Recovery key copied to clipboard.',
+          secConfirmSavedCheck: 'I have safely stored my recovery key.',
+          secEnterAdminBtn: 'Enter Admin 이월 Mode',
+          secErrMustCheckSaved: 'Please confirm that you saved the recovery key.',
+          secLoginIntro: '<strong>Admin 이월</strong> authentication required. 5 consecutive failures trigger progressive lockouts (30s → 60s → 5m).',
+          secLoginPwLabel: 'Admin Password',
+          secLoginPwPh: 'Enter password',
+          secLoginPinLabel: '2nd-Factor PIN',
+          secLoginPinPh: 'Enter 4–8 digit PIN',
+          secLoginBtn: 'Authenticate as 이월',
+          secForgotLink: 'Forgot password? Reset with Recovery Key',
+          secBackToLogin: 'Back to login',
+          secLockoutMsg: 'Security lockout active: try again in {sec}s.',
+          secErrWrongLogin: 'Incorrect admin password. ({rem} attempts left before lockout)',
+          secErrWrongPin: 'Incorrect 2nd-factor PIN. ({rem} attempts left before lockout)',
+          secToastLoginOk: 'Authenticated as Admin 이월.',
+          secToastLogout: 'Admin 이월 mode locked.',
+          secToastAutoLock: 'Admin 이월 session automatically locked due to inactivity.',
+          secRecoveryResetIntro: 'Enter your <strong>Emergency Recovery Key</strong> to reset the Admin password. Existing 2FA PIN will be cleared and a new Recovery Key issued.',
+          secRecoveryInputLabel: 'Recovery Key',
+          secRecoveryInputPh: 'IWOL-XXXX-XXXX-XXXX',
+          secRecoverySubmit: 'Verify Recovery Key & Reset Password',
+          secErrWrongRecovery: 'Invalid recovery key. ({rem} attempts left)',
+          secActiveHeader: '<strong>Admin 이월</strong> session active · Protected by Iterated SHA-256 (10,000 rounds)',
+          secTimeoutLabel: 'Idle Auto-Lock Timeout',
+          secTimeoutMins: 'Lock after {min} min idle',
+          secChangePwTitle: 'Change Admin Password',
+          secCurrentPwLabel: 'Current Admin Password',
+          secCurrentPwPh: 'Enter current password',
+          secNewChangePwLabel: 'New Admin Password (8+ chars, mixed)',
+          secChangePwBtn: 'Update Password',
+          secErrWrongCurrentPw: 'Current password is incorrect.',
+          secToastPwChanged: 'Admin password updated securely.',
+          secPinTitle: 'Secondary Security PIN (Optional)',
+          secPinEnabledDesc: 'Both password and 2nd-factor PIN are currently required to sign in.',
+          secPinDisabledDesc: 'When enabled, login requires a 4–8 digit PIN in addition to your password.',
+          secPinInputLabel: 'New 2nd-Factor PIN (4–8 digits)',
+          secPinEnableBtn: 'Enable PIN',
+          secPinDisableBtn: 'Disable PIN',
+          secErrPinFormat: 'PIN must be 4 to 8 digits.',
+          secToastPinEnabled: 'Secondary security PIN enabled.',
+          secToastPinDisabled: 'Secondary security PIN disabled.',
+          secRegenRecoveryTitle: 'Reissue Recovery Key',
+          secRegenRecoveryDesc: 'Invalidate the previous recovery key and issue a new one (requires current password).',
+          secRegenRecoveryBtn: 'Issue New Key',
+          secAuditTitle: 'Recent Security Audit Log',
+          secAuditEmpty: 'No security events recorded yet.',
+          secDangerZoneTitle: 'Archive Data Controls (Admin Only)',
+          secRestoreTitle: 'Restore Default Samples',
+          secRestoreDesc: 'Reset QnA list back to the initial guide and sample posts.',
+          secRestoreBtn: 'Restore',
+          secClearTitle: 'Clear All QnA Posts',
+          secClearDesc: 'Permanently delete all questions and replies.',
+          secClearBtn: 'Delete All',
+          secVerifyActionPwPrompt: 'Enter current Admin password to authorize this action.',
+          secToastSampleRestored: 'Restored default sample QnA posts.',
+          secToastClearedAll: 'Deleted all QnA posts.',
+          auditLabels: {
+            setup: 'Initial Admin security configured',
+            login_success: 'Admin (이월) authenticated',
+            login_fail: 'Failed Admin login attempt',
+            lockout: 'Brute-force lockout triggered (5 failures)',
+            logout: 'Admin manually locked session',
+            autolock: 'Session auto-locked after inactivity',
+            pw_change: 'Admin password changed',
+            pin_enable: '2FA PIN enabled',
+            pin_disable: '2FA PIN disabled',
+            recovery_reset: 'Password reset via Recovery Key',
+            recovery_regen: 'Recovery Key reissued',
+            data_restore: 'Restored sample QnA posts',
+            data_clear: 'Cleared all QnA posts'
+          }
+        }
+      };
+
+      // --- Pure-JS Synchronous SHA-256 & Key Stretching ---
+      const TEXT_ENCODER = new TextEncoder();
+      const SHA256_K = new Uint32Array([
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+      ]);
+
+      function sha256Hex(asciiInput) {
+        const bytes = TEXT_ENCODER.encode(String(asciiInput));
+        const H = new Uint32Array([
+          0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+          0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+        ]);
+        const bitLen = bytes.length * 8;
+        const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+        const padded = new Uint8Array(paddedLen);
+        padded.set(bytes);
+        padded[bytes.length] = 0x80;
+        const view = new DataView(padded.buffer);
+        view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+        view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+        const w = new Uint32Array(64);
+        const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+
+        for (let i = 0; i < paddedLen; i += 64) {
+          for (let t = 0; t < 16; t++) {
+            w[t] = view.getUint32(i + t * 4, false);
+          }
+          for (let t = 16; t < 64; t++) {
+            const s0 = rotr(w[t - 15], 7) ^ rotr(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+            const s1 = rotr(w[t - 2], 17) ^ rotr(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+            w[t] = (w[t - 16] + s0 + w[t - 7] + s1) >>> 0;
+          }
+
+          let [a, b, c, d, e, f, g, h] = H;
+          for (let t = 0; t < 64; t++) {
+            const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+            const ch = (e & f) ^ ((~e) & g);
+            const temp1 = (h + S1 + ch + SHA256_K[t] + w[t]) >>> 0;
+            const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const temp2 = (S0 + maj) >>> 0;
+
+            h = g;
+            g = f;
+            f = e;
+            e = (d + temp1) >>> 0;
+            d = c;
+            c = b;
+            b = a;
+            a = (temp1 + temp2) >>> 0;
+          }
+          H[0] = (H[0] + a) >>> 0;
+          H[1] = (H[1] + b) >>> 0;
+          H[2] = (H[2] + c) >>> 0;
+          H[3] = (H[3] + d) >>> 0;
+          H[4] = (H[4] + e) >>> 0;
+          H[5] = (H[5] + f) >>> 0;
+          H[6] = (H[6] + g) >>> 0;
+          H[7] = (H[7] + h) >>> 0;
+        }
+        return Array.from(H).map(v => v.toString(16).padStart(8, '0')).join('');
+      }
+
+      function iteratedSha256Hex(secret, salt, iterations) {
+        const rounds = Math.max(1, iterations || ADMIN_KDF_ITERATIONS);
+        let digest = sha256Hex('iwol-kdf-v2:' + salt + ':' + secret);
+        for (let i = 1; i < rounds; i++) {
+          digest = sha256Hex(digest + ':' + salt + ':' + i);
+        }
+        return digest;
+      }
+
+      function legacyHashSecret(salt, password) {
+        return sha256Hex('iwol-qna:' + salt + ':' + password);
+      }
+
+      function constantTimeEqual(a, b) {
+        if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+        let diff = 0;
+        for (let i = 0; i < a.length; i++) {
+          diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+        }
+        return diff === 0;
+      }
+
+      function randomHex(byteCount) {
+        const arr = new Uint8Array(byteCount);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(arr);
+        } else {
+          for (let i = 0; i < arr.length; i++) {
+            arr[i] = Math.floor(Math.random() * 256);
+          }
+        }
+        return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      function generateRecoveryKey() {
+        const raw = randomHex(6).toUpperCase();
+        return `IWOL-${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}`;
+      }
+
+      function evaluatePasswordStrength(pw) {
+        const str = String(pw || '');
+        const hasLetter = /[a-zA-Z]/.test(str);
+        const hasDigit = /[0-9]/.test(str);
+        const hasSymbol = /[^a-zA-Z0-9\s]/.test(str);
+        const classes = [hasLetter, hasDigit, hasSymbol].filter(Boolean).length;
+        const lower = str.toLowerCase();
+
+        const isWeakCommon = WEAK_PASSWORDS.has(lower);
+        const valid = str.length >= 8 && classes >= 2 && !isWeakCommon;
+
+        let score = 0;
+        if (str.length >= 8) score += 1;
+        if (classes >= 2) score += 1;
+        if (str.length >= 12 && classes === 3) score += 1;
+        if (isWeakCommon) score = Math.min(score, 1);
+
+        let level = 'weak';
+        if (score >= 3) level = 'strong';
+        else if (score === 2 && valid) level = 'medium';
+
+        return { valid, isWeakCommon, level, score };
+      }
+
+      // --- Seed Sample Data ---
+      function buildDefaultPosts() {
+        const secretSalt = 'seed7712a9f4';
+        const now = Date.now();
+        return [
+          {
+            id: 'qna-notice-welcome',
+            seedKey: 'welcome',
+            clientId: 'iwol-official',
+            isAuthorPost: true,
+            pinned: true,
+            category: '공지',
+            nickname: ADMIN_NAME,
+            title: SEED_TRANSLATIONS.welcome.kr.title,
+            body: SEED_TRANSLATIONS.welcome.kr.body,
+            isSecret: false,
+            secretSalt: '',
+            secretHash: '',
+            secretKdf: 0,
+            createdAt: now - 1000 * 60 * 60 * 48,
+            updatedAt: now - 1000 * 60 * 60 * 48,
+            answer: {
+              author: ADMIN_NAME,
+              body: SEED_TRANSLATIONS.welcome.kr.answer,
+              createdAt: now - 1000 * 60 * 60 * 47,
+              updatedAt: now - 1000 * 60 * 60 * 47
+            }
+          },
+          {
+            id: 'qna-sample-world',
+            seedKey: 'world',
+            clientId: 'seed-reader-1',
+            isAuthorPost: false,
+            pinned: false,
+            category: '작품·세계관',
+            nickname: SEED_TRANSLATIONS.world.kr.nickname,
+            title: SEED_TRANSLATIONS.world.kr.title,
+            body: SEED_TRANSLATIONS.world.kr.body,
+            isSecret: false,
+            secretSalt: '',
+            secretHash: '',
+            secretKdf: 0,
+            createdAt: now - 1000 * 60 * 60 * 22,
+            updatedAt: now - 1000 * 60 * 60 * 22,
+            answer: {
+              author: ADMIN_NAME,
+              body: SEED_TRANSLATIONS.world.kr.answer,
+              createdAt: now - 1000 * 60 * 60 * 18,
+              updatedAt: now - 1000 * 60 * 60 * 18
+            }
+          },
+          {
+            id: 'qna-sample-secret',
+            seedKey: 'secret',
+            clientId: 'seed-reader-2',
+            isAuthorPost: false,
+            pinned: false,
+            category: '캐릭터',
+            nickname: SEED_TRANSLATIONS.secret.kr.nickname,
+            title: SEED_TRANSLATIONS.secret.kr.title,
+            body: SEED_TRANSLATIONS.secret.kr.body,
+            isSecret: true,
+            secretSalt: secretSalt,
+            secretHash: iteratedSha256Hex('1234', secretSalt, SECRET_KDF_ITERATIONS),
+            secretKdf: SECRET_KDF_ITERATIONS,
+            createdAt: now - 1000 * 60 * 60 * 9,
+            updatedAt: now - 1000 * 60 * 60 * 9,
+            answer: {
+              author: ADMIN_NAME,
+              body: SEED_TRANSLATIONS.secret.kr.answer,
+              createdAt: now - 1000 * 60 * 60 * 7,
+              updatedAt: now - 1000 * 60 * 60 * 7
+            }
+          },
+          {
+            id: 'qna-sample-pending',
+            seedKey: 'pending',
+            clientId: 'seed-reader-3',
+            isAuthorPost: false,
+            pinned: false,
+            category: '집필·비하인드',
+            nickname: SEED_TRANSLATIONS.pending.kr.nickname,
+            title: SEED_TRANSLATIONS.pending.kr.title,
+            body: SEED_TRANSLATIONS.pending.kr.body,
+            isSecret: false,
+            secretSalt: '',
+            secretHash: '',
+            secretKdf: 0,
+            createdAt: now - 1000 * 60 * 60 * 2,
+            updatedAt: now - 1000 * 60 * 60 * 2,
+            answer: null
+          }
+        ];
+      }
+
+      // --- Application State ---
+      const state = {
+        theme: document.documentElement.getAttribute('data-theme') || 'dark',
+        lang: 'kr',
+        footerStoryIndex: Math.floor(Math.random() * 6),
+        nickname: '',
+        clientId: '',
+        posts: [],
+        // Explicit defaults are required before the first feed render.
+        // Without these, filterCategory is undefined and every post is excluded.
+        filterStatus: 'all',
+        filterCategory: 'all',
+        searchQuery: '',
+        sortOrder: 'newest',
+        unlockedIds: new Set(),
+        isAuthorMode: false,
+        adminSubView: 'default', // 'default' | 'recovery_issued' | 'recovery_reset'
+        pendingRecoveryKey: '',
+        lastAdminActivityAt: 0,
+        activeReplyEditorId: null,
+        confirmCallback: null
+      };
+
+      // --- Helpers ---
+      function t(key, vars) {
+        const dict = I18N[state.lang] || I18N.kr;
+        let text = key === 'footerNote' && Array.isArray(dict.footerStories)
+          ? dict.footerStories[state.footerStoryIndex % dict.footerStories.length]
+          : dict[key];
+        if (text === undefined) text = I18N.kr[key] || key;
+        if (vars && typeof text === 'string') {
+          Object.keys(vars).forEach(k => {
+            text = text.replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k]));
+          });
+        }
+        return text;
+      }
+
+      function getCategoryLabel(catKey) {
+        const dict = (I18N[state.lang] || I18N.kr).categories;
+        return dict[catKey] || catKey;
+      }
+
+      function getDefaultNickname() {
+        return t('defaultNickname');
+      }
+
+      function getPostLocalizedView(post) {
+        if (post.seedKey && SEED_TRANSLATIONS[post.seedKey] && SEED_TRANSLATIONS[post.seedKey][state.lang]) {
+          const tr = SEED_TRANSLATIONS[post.seedKey][state.lang];
+          return {
+            nickname: post.isAuthorPost ? ADMIN_NAME : (tr.nickname || post.nickname),
+            title: tr.title || post.title,
+            body: tr.body || post.body,
+            answerBody: post.answer ? (tr.answer || post.answer.body) : '',
+            answerAuthor: ADMIN_NAME
+          };
+        }
+        return {
+          nickname: post.isAuthorPost ? ADMIN_NAME : (post.nickname || getDefaultNickname()),
+          title: post.title,
+          body: post.body,
+          answerBody: post.answer ? post.answer.body : '',
+          answerAuthor: post.answer ? (post.answer.author === '작가 이월IWol' ? ADMIN_NAME : (post.answer.author || ADMIN_NAME)) : ADMIN_NAME
+        };
+      }
+
+      function safeGetItem(key) {
+        try {
+          return localStorage.getItem(key);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function safeSetItem(key, val) {
+        try {
+          localStorage.setItem(key, val);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function initClientId() {
+        let id = safeGetItem(STORAGE_KEYS.clientId);
+        if (!id) {
+          id = 'reader-' + randomHex(8);
+          safeSetItem(STORAGE_KEYS.clientId, id);
+        }
+        state.clientId = id;
+      }
+
+      function loadLanguage() {
+        const saved = safeGetItem(STORAGE_KEYS.lang);
+        state.lang = saved === 'en' ? 'en' : 'kr';
+      }
+
+      function loadNickname() {
+        const saved = safeGetItem(STORAGE_KEYS.nickname);
+        if (!saved || !saved.trim() || saved.trim() === I18N.kr.defaultNickname || saved.trim() === I18N.en.defaultNickname) {
+          state.nickname = '';
+        } else {
+          state.nickname = saved.trim().slice(0, 20);
+        }
+      }
+
+      function getCurrentDisplayNickname() {
+        if (state.isAuthorMode) return ADMIN_NAME;
+        return state.nickname || getDefaultNickname();
+      }
+
+      function loadPosts() {
+        const raw = safeGetItem(STORAGE_KEYS.posts);
+        if (!raw) {
+          state.posts = buildDefaultPosts();
+          savePosts();
+          return;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            state.posts = parsed;
+          } else {
+            state.posts = buildDefaultPosts();
+          }
+        } catch (e) {
+          state.posts = buildDefaultPosts();
+        }
+      }
+
+      function savePosts() {
+        safeSetItem(STORAGE_KEYS.posts, JSON.stringify(state.posts));
+      }
+
+      // --- Admin Security Storage & Guards ---
+      function getAuthorAuth() {
+        const raw = safeGetItem(STORAGE_KEYS.authorAuth);
+        if (!raw) return null;
+        try {
+          const parsed = JSON.parse(raw);
+          return parsed && parsed.salt && parsed.hash ? parsed : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function saveAuthorAuth(authObj) {
+        safeSetItem(STORAGE_KEYS.authorAuth, JSON.stringify(authObj));
+      }
+
+      function createNewAdminAuth(password) {
+        const salt = randomHex(16);
+        const hash = iteratedSha256Hex(password, salt, ADMIN_KDF_ITERATIONS);
+        const recoveryKey = generateRecoveryKey();
+        const recoverySalt = randomHex(16);
+        const recoveryHash = iteratedSha256Hex(recoveryKey.toUpperCase(), recoverySalt, ADMIN_KDF_ITERATIONS);
+        const authObj = {
+          version: 2,
+          iterations: ADMIN_KDF_ITERATIONS,
+          salt,
+          hash,
+          recoverySalt,
+          recoveryHash,
+          pinSalt: '',
+          pinHash: '',
+          pinEnabled: false,
+          sessionTimeoutMin: 15
+        };
+        saveAuthorAuth(authObj);
+        return { authObj, recoveryKey };
+      }
+
+      function verifyAdminPassword(auth, password) {
+        if (!auth || !password) return false;
+        if (auth.iterations) {
+          const computed = iteratedSha256Hex(password, auth.salt, auth.iterations);
+          return constantTimeEqual(computed, auth.hash);
+        }
+        const legacy = legacyHashSecret(auth.salt, password);
+        return constantTimeEqual(legacy, auth.hash);
+      }
+
+      function verifyAdminPin(auth, pin) {
+        if (!auth || !auth.pinEnabled) return true;
+        if (!pin) return false;
+        const computed = iteratedSha256Hex(pin, auth.pinSalt, auth.iterations || ADMIN_KDF_ITERATIONS);
+        return constantTimeEqual(computed, auth.pinHash);
+      }
+
+      function verifyRecoveryKey(auth, keyInput) {
+        if (!auth || !auth.recoveryHash || !auth.recoverySalt) return false;
+        const normalized = String(keyInput || '').trim().toUpperCase();
+        const computed = iteratedSha256Hex(normalized, auth.recoverySalt, auth.iterations || ADMIN_KDF_ITERATIONS);
+        return constantTimeEqual(computed, auth.recoveryHash);
+      }
+
+      function verifyPostPasscode(post, entered) {
+        if (!post || !entered) return false;
+        if (post.secretKdf) {
+          const computed = iteratedSha256Hex(entered, post.secretSalt, post.secretKdf);
+          return constantTimeEqual(computed, post.secretHash);
+        }
+        return constantTimeEqual(legacyHashSecret(post.secretSalt, entered), post.secretHash);
+      }
+
+      function getAdminGuard() {
+        const raw = safeGetItem(STORAGE_KEYS.adminGuard);
+        if (!raw) return { failedAttempts: 0, lockUntil: 0, lockStage: 0 };
+        try {
+          const parsed = JSON.parse(raw);
+          return {
+            failedAttempts: Number(parsed.failedAttempts) || 0,
+            lockUntil: Number(parsed.lockUntil) || 0,
+            lockStage: Number(parsed.lockStage) || 0
+          };
+        } catch (e) {
+          return { failedAttempts: 0, lockUntil: 0, lockStage: 0 };
+        }
+      }
+
+      function saveAdminGuard(guard) {
+        safeSetItem(STORAGE_KEYS.adminGuard, JSON.stringify(guard));
+      }
+
+      function resetAdminGuard() {
+        saveAdminGuard({ failedAttempts: 0, lockUntil: 0, lockStage: 0 });
+      }
+
+      function recordAdminFailure() {
+        const guard = getAdminGuard();
+        guard.failedAttempts += 1;
+        if (guard.failedAttempts >= MAX_FAILED_ATTEMPTS) {
+          const stageIdx = Math.min(guard.lockStage, LOCKOUT_DURATIONS_SEC.length - 1);
+          const durationSec = LOCKOUT_DURATIONS_SEC[stageIdx];
+          guard.lockUntil = Date.now() + durationSec * 1000;
+          guard.failedAttempts = 0;
+          guard.lockStage += 1;
+          saveAdminGuard(guard);
+          addAuditLog('lockout');
+          return { locked: true, remainingSec: durationSec, remainingAttempts: 0 };
+        }
+        saveAdminGuard(guard);
+        addAuditLog('login_fail');
+        return {
+          locked: false,
+          remainingSec: 0,
+          remainingAttempts: MAX_FAILED_ATTEMPTS - guard.failedAttempts
+        };
+      }
+
+      function getLockoutRemainingSec() {
+        const guard = getAdminGuard();
+        const diff = guard.lockUntil - Date.now();
+        return diff > 0 ? Math.ceil(diff / 1000) : 0;
+      }
+
+      function getAuditLogs() {
+        const raw = safeGetItem(STORAGE_KEYS.auditLog);
+        if (!raw) return [];
+        try {
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function addAuditLog(eventType) {
+        const logs = getAuditLogs();
+        logs.unshift({
+          type: eventType,
+          at: Date.now()
+        });
+        if (logs.length > 20) logs.length = 20;
+        safeSetItem(STORAGE_KEYS.auditLog, JSON.stringify(logs));
+      }
+
+      // --- DOM Refs ---
+      const els = {
+        themeToggleBtn: document.getElementById('themeToggleBtn'),
+        themeIconWrap: document.getElementById('themeIconWrap'),
+        themeLabelText: document.getElementById('themeLabelText'),
+        langBtns: document.querySelectorAll('[data-lang-choice]'),
+        openNicknameBtn: document.getElementById('openNicknameBtn'),
+        heroNicknameBtn: document.getElementById('heroNicknameBtn'),
+        headerNicknameText: document.getElementById('headerNicknameText'),
+        composerNicknamePreview: document.getElementById('composerNicknamePreview'),
+        composerChangeNickBtn: document.getElementById('composerChangeNickBtn'),
+        openAuthorModalBtn: document.getElementById('openAuthorModalBtn'),
+        authorBtnText: document.getElementById('authorBtnText'),
+        authorBanner: document.getElementById('authorBanner'),
+        authorBannerText: document.getElementById('authorBannerText'),
+        sessionTimerPill: document.getElementById('sessionTimerPill'),
+        bannerSecurityBtn: document.getElementById('bannerSecurityBtn'),
+        bannerLogoutAuthorBtn: document.getElementById('bannerLogoutAuthorBtn'),
+        heroDescHtml: document.getElementById('heroDescHtml'),
+
+        statTotal: document.getElementById('statTotal'),
+        statAnswered: document.getElementById('statAnswered'),
+        statPending: document.getElementById('statPending'),
+        statSecret: document.getElementById('statSecret'),
+
+        toggleComposerBtn: document.getElementById('toggleComposerBtn'),
+        composerCard: document.getElementById('composerCard'),
+        closeComposerBtn: document.getElementById('closeComposerBtn'),
+        questionForm: document.getElementById('questionForm'),
+        questionCategory: document.getElementById('questionCategory'),
+        noticeCategoryOption: document.getElementById('noticeCategoryOption'),
+        questionTitle: document.getElementById('questionTitle'),
+        questionBody: document.getElementById('questionBody'),
+        questionCharCount: document.getElementById('questionCharCount'),
+        composerSecretBox: document.getElementById('composerSecretBox'),
+        composerSecretToggle: document.getElementById('composerSecretToggle'),
+        composerSecretRow: document.getElementById('composerSecretRow'),
+        composerSecretPassword: document.getElementById('composerSecretPassword'),
+        composerSecretPasswordConfirm: document.getElementById('composerSecretPasswordConfirm'),
+        composerFormError: document.getElementById('composerFormError'),
+        resetComposerBtn: document.getElementById('resetComposerBtn'),
+
+        searchInput: document.getElementById('searchInput'),
+        searchClearBtn: document.getElementById('searchClearBtn'),
+        categoryFilter: document.getElementById('categoryFilter'),
+        sortSelect: document.getElementById('sortSelect'),
+        filterTabs: document.querySelectorAll('[data-status-filter]'),
+        qnaList: document.getElementById('qnaList'),
+
+        nicknameModal: document.getElementById('nicknameModal'),
+        nicknameForm: document.getElementById('nicknameForm'),
+        nicknameInput: document.getElementById('nicknameInput'),
+        nicknameError: document.getElementById('nicknameError'),
+        randomNicknameBtn: document.getElementById('randomNicknameBtn'),
+        resetNicknameBtn: document.getElementById('resetNicknameBtn'),
+        syncPastNicknameCheck: document.getElementById('syncPastNicknameCheck'),
+
+        authorModal: document.getElementById('authorModal'),
+        adminModalTabs: document.getElementById('adminModalTabs'),
+        authorAuthContent: document.getElementById('authorAuthContent'),
+        tabBtnAuthorAuth: document.getElementById('tabBtnAuthorAuth'),
+        tabBtnWarehouseData: document.getElementById('tabBtnWarehouseData'),
+        authorAuthPane: document.getElementById('authorAuthPane'),
+        warehouseDataPane: document.getElementById('warehouseDataPane'),
+        adminAuditAndResetContent: document.getElementById('adminAuditAndResetContent'),
+
+        editPostModal: document.getElementById('editPostModal'),
+        editPostForm: document.getElementById('editPostForm'),
+        editPostId: document.getElementById('editPostId'),
+        editPostCategory: document.getElementById('editPostCategory'),
+        editNoticeCategoryOption: document.getElementById('editNoticeCategoryOption'),
+        editPostTitle: document.getElementById('editPostTitle'),
+        editPostBody: document.getElementById('editPostBody'),
+        editSecretBox: document.getElementById('editSecretBox'),
+        editSecretToggle: document.getElementById('editSecretToggle'),
+        editSecretRow: document.getElementById('editSecretRow'),
+        editSecretPassword: document.getElementById('editSecretPassword'),
+        editPostError: document.getElementById('editPostError'),
+
+        confirmModal: document.getElementById('confirmModal'),
+        confirmModalTitle: document.getElementById('confirmModalTitle'),
+        confirmModalMessage: document.getElementById('confirmModalMessage'),
+        confirmModalOkBtn: document.getElementById('confirmModalOkBtn'),
+
+        toastContainer: document.getElementById('toastContainer')
+      };
+
+      // --- Utilities ---
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatDate(ts) {
+        const d = new Date(ts);
+        if (Number.isNaN(d.getTime())) return '';
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function formatCountdown(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+      }
+
+      function showToast(message) {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = message;
+        els.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(8px)';
+          toast.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+          setTimeout(() => toast.remove(), 220);
+        }, 2800);
+      }
+
+      function isReservedAuthorName(name) {
+        const normalized = String(name || '')
+          .toLowerCase()
+          .replace(/[\s_·\-()[\]]+/g, '');
+        return [
+          '이월', '이월iwol', '작가이월', '작가이월iwol', 'iwol',
+          '어드민', '어드민이월', '관리자', 'admin', 'administrator'
+        ].includes(normalized);
+      }
+
+      function isPostUnlocked(post) {
+        if (!post.isSecret) return true;
+        if (state.isAuthorMode) return true;
+        return state.unlockedIds.has(post.id);
+      }
+
+      function canManagePost(post) {
+        if (state.isAuthorMode) return true;
+        if (post.isAuthorPost) return false;
+        if (post.isSecret) {
+          return state.unlockedIds.has(post.id);
+        }
+        return post.clientId === state.clientId;
+      }
+
+      // --- Language Application ---
+      function applyLanguage(lang, notify) {
+        state.lang = lang === 'en' ? 'en' : 'kr';
+        safeSetItem(STORAGE_KEYS.lang, state.lang);
+        document.documentElement.setAttribute('lang', state.lang === 'en' ? 'en' : 'ko');
+        document.title = t('pageTitle');
+
+        els.langBtns.forEach(btn => {
+          const active = btn.dataset.langChoice === state.lang;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          el.textContent = t(key);
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+          el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
+        });
+        document.querySelectorAll('[data-i18n-title]').forEach(el => {
+          el.setAttribute('title', t(el.getAttribute('data-i18n-title')));
+        });
+        document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+          el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
+        });
+        document.querySelectorAll('[data-cat-opt]').forEach(opt => {
+          opt.textContent = getCategoryLabel(opt.getAttribute('data-cat-opt'));
+        });
+
+        els.heroDescHtml.innerHTML = t('heroDescHtml');
+        els.authorBannerText.innerHTML = t('adminBannerHtml');
+
+        syncThemeUI();
+        syncAuthorUI();
+        renderAll();
+
+        if (els.authorModal.classList.contains('open')) {
+          renderAuthorAuthPane();
+          if (state.isAuthorMode) renderAdminAuditAndReset();
+        }
+
+        if (notify) {
+          showToast(t('toastLang'));
+        }
+      }
+
+      // --- Theme Management ---
+      function syncThemeUI() {
+        const isDark = state.theme === 'dark';
+        els.themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+        els.themeLabelText.textContent = isDark ? t('darkMode') : t('lightMode');
+        els.themeIconWrap.innerHTML = isDark
+          ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>'
+          : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
+      }
+
+      function applyTheme(theme, notify) {
+        state.theme = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', state.theme);
+        safeSetItem(STORAGE_KEYS.theme, state.theme);
+        syncThemeUI();
+        if (notify) {
+          showToast(state.theme === 'dark' ? t('toastDark') : t('toastLight'));
+        }
+      }
+
+      // --- Nickname & Admin UI Sync ---
+      function syncNicknameUI() {
+        const displayName = getCurrentDisplayNickname();
+        els.headerNicknameText.textContent = displayName;
+        els.composerNicknamePreview.textContent = displayName;
+        els.composerChangeNickBtn.style.display = state.isAuthorMode ? 'none' : 'inline-flex';
+      }
+
+      function syncAuthorUI() {
+        els.authorBanner.classList.toggle('visible', state.isAuthorMode);
+        els.openAuthorModalBtn.classList.toggle('active-author', state.isAuthorMode);
+        els.authorBtnText.textContent = state.isAuthorMode ? t('adminBtnActive') : t('adminBtnIdle');
+        els.noticeCategoryOption.hidden = !state.isAuthorMode;
+        els.editNoticeCategoryOption.hidden = !state.isAuthorMode;
+        els.adminModalTabs.hidden = !state.isAuthorMode;
+        if (!state.isAuthorMode) {
+          switchAuthorModalTab('authorAuthPane');
+          if (els.questionCategory.value === '공지') {
+            els.questionCategory.value = '작품·세계관';
+          }
+        }
+        syncNicknameUI();
+        updateSessionTimerUI();
+      }
+
+      function touchAdminActivity() {
+        if (state.isAuthorMode) {
+          state.lastAdminActivityAt = Date.now();
+        }
+      }
+
+      function lockAdminSession(reasonType) {
+        if (!state.isAuthorMode) return;
+        state.isAuthorMode = false;
+        state.activeReplyEditorId = null;
+        state.unlockedIds.clear();
+        state.adminSubView = 'default';
+        state.pendingRecoveryKey = '';
+        if (reasonType) addAuditLog(reasonType);
+        syncAuthorUI();
+        renderAll();
+        if (els.authorModal.classList.contains('open')) {
+          renderAuthorAuthPane();
+        }
+        showToast(reasonType === 'autolock' ? t('secToastAutoLock') : t('secToastLogout'));
+      }
+
+      function updateSessionTimerUI() {
+        if (!state.isAuthorMode) return;
+        const auth = getAuthorAuth();
+        const timeoutMin = (auth && auth.sessionTimeoutMin) ? auth.sessionTimeoutMin : 15;
+        const totalMs = timeoutMin * 60 * 1000;
+        const remainingMs = totalMs - (Date.now() - state.lastAdminActivityAt);
+        if (remainingMs <= 0) {
+          lockAdminSession('autolock');
+          return;
+        }
+        els.sessionTimerPill.textContent = formatCountdown(Math.ceil(remainingMs / 1000));
+      }
+
+      // --- Modals ---
+      function openModal(modalEl) {
+        modalEl.classList.add('open');
+      }
+
+      function closeModal(modalEl) {
+        modalEl.classList.remove('open');
+      }
+
+      function closeAllModals() {
+        document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+      }
+
+      function openConfirm(title, message, onOk) {
+        els.confirmModalTitle.textContent = title;
+        els.confirmModalMessage.textContent = message;
+        state.confirmCallback = onOk;
+        openModal(els.confirmModal);
+      }
+
+      function switchAuthorModalTab(paneId) {
+        const isAuth = paneId === 'authorAuthPane';
+        els.tabBtnAuthorAuth.classList.toggle('active', isAuth);
+        els.tabBtnWarehouseData.classList.toggle('active', !isAuth);
+        els.authorAuthPane.hidden = !isAuth;
+        els.warehouseDataPane.hidden = isAuth;
+      }
+
+      function bindStrengthMeter(inputEl, barContainerId, labelId) {
+        const bars = document.querySelectorAll(`#${barContainerId} .strength-bar`);
+        const label = document.getElementById(labelId);
+        if (!inputEl || !label) return;
+        const update = () => {
+          const val = inputEl.value;
+          if (!val) {
+            bars.forEach(b => { b.className = 'strength-bar'; });
+            label.textContent = '';
+            label.style.color = 'var(--text-muted)';
+            return;
+          }
+          const res = evaluatePasswordStrength(val);
+          bars.forEach((b, idx) => {
+            b.className = 'strength-bar' + (idx < res.score ? ' ' + res.level : '');
+          });
+          if (res.level === 'strong') {
+            label.textContent = t('secStrong');
+            label.style.color = 'var(--success)';
+          } else if (res.level === 'medium') {
+            label.textContent = t('secMedium');
+            label.style.color = 'var(--warning)';
+          } else {
+            label.textContent = t('secWeak');
+            label.style.color = 'var(--accent)';
+          }
+        };
+        inputEl.addEventListener('input', update);
+        update();
+      }
+
+      function renderAuthorAuthPane() {
+        const auth = getAuthorAuth();
+
+        // Recovery key just issued view
+        if (state.adminSubView === 'recovery_issued' && state.pendingRecoveryKey) {
+          els.authorAuthContent.innerHTML = `
+            <div class="helper-box" style="border-color: var(--accent-border); background: var(--accent-soft);">
+              <strong style="color:var(--accent);">🔑 ${escapeHtml(t('secRecoveryIssuedTitle'))}</strong><br/>
+              ${t('secRecoveryIssuedDesc')}
+            </div>
+            <div class="recovery-key-box" id="issuedRecoveryKeyText">${escapeHtml(state.pendingRecoveryKey)}</div>
+            <div style="display:flex; justify-content:center; margin-bottom:14px;">
+              <button type="button" class="btn-secondary btn-sm" id="copyRecoveryKeyBtn">${escapeHtml(t('secCopyBtn'))}</button>
+            </div>
+            <label class="checkbox-row" for="confirmRecoverySavedCheck" style="font-size:0.85rem;">
+              <input type="checkbox" id="confirmRecoverySavedCheck" />
+              <span>${escapeHtml(t('secConfirmSavedCheck'))}</span>
+            </label>
+            <div id="recoveryIssuedError" class="form-error" role="alert"></div>
+            <div class="modal-footer">
+              <button type="button" class="btn-primary" id="finishRecoveryViewBtn">${escapeHtml(t('secEnterAdminBtn'))}</button>
+            </div>
+          `;
+
+          document.getElementById('copyRecoveryKeyBtn').addEventListener('click', () => {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(state.pendingRecoveryKey).then(() => {
+                showToast(t('secCopied'));
+              }).catch(() => {});
+            } else {
+              showToast(state.pendingRecoveryKey);
+            }
+          });
+
+          document.getElementById('finishRecoveryViewBtn').addEventListener('click', () => {
+            const cb = document.getElementById('confirmRecoverySavedCheck');
+            const errEl = document.getElementById('recoveryIssuedError');
+            if (!cb.checked) {
+              errEl.textContent = t('secErrMustCheckSaved');
+              return;
+            }
+            state.pendingRecoveryKey = '';
+            state.adminSubView = 'default';
+            state.isAuthorMode = true;
+            state.lastAdminActivityAt = Date.now();
+            syncAuthorUI();
+            renderAll();
+            renderAuthorAuthPane();
+            renderAdminAuditAndReset();
+            showToast(t('secToastLoginOk'));
+          });
+          return;
+        }
+
+        // Authenticated Admin Security Dashboard
+        if (state.isAuthorMode && auth) {
+          const timeoutVal = auth.sessionTimeoutMin || 15;
+          els.authorAuthContent.innerHTML = `
+            <div class="helper-box" style="border-color: var(--accent-border); background: var(--accent-soft);">
+              ${t('secActiveHeader')}
+            </div>
+
+            <div class="security-card">
+              <div class="security-card-head">
+                <span class="security-card-title">${escapeHtml(t('secTimeoutLabel'))}</span>
+                <button type="button" class="btn-secondary btn-sm btn-danger" id="modalAuthorLogoutBtn">${escapeHtml(t('adminLockNowBtn'))}</button>
+              </div>
+              <select id="adminTimeoutSelect" class="select-control" style="height:36px; padding:0 10px; font-size:0.86rem;">
+                <option value="10" ${timeoutVal === 10 ? 'selected' : ''}>${escapeHtml(t('secTimeoutMins', { min: 10 }))}</option>
+                <option value="15" ${timeoutVal === 15 ? 'selected' : ''}>${escapeHtml(t('secTimeoutMins', { min: 15 }))}</option>
+                <option value="30" ${timeoutVal === 30 ? 'selected' : ''}>${escapeHtml(t('secTimeoutMins', { min: 30 }))}</option>
+                <option value="60" ${timeoutVal === 60 ? 'selected' : ''}>${escapeHtml(t('secTimeoutMins', { min: 60 }))}</option>
+              </select>
+            </div>
+
+            <div class="security-card">
+              <div class="security-card-head">
+                <span class="security-card-title">${escapeHtml(t('secChangePwTitle'))}</span>
+              </div>
+              <form id="changeAuthorPwForm" novalidate>
+                <div class="form-field" style="margin-bottom:10px;">
+                  <label class="form-label" for="curAuthorPwInput">${escapeHtml(t('secCurrentPwLabel'))}</label>
+                  <input type="password" id="curAuthorPwInput" class="input-control" maxlength="48" placeholder="${escapeHtml(t('secCurrentPwPh'))}" autocomplete="current-password" />
+                </div>
+                <div class="form-field" style="margin-bottom:10px;">
+                  <label class="form-label" for="newAuthorPwInput">${escapeHtml(t('secNewChangePwLabel'))}</label>
+                  <input type="password" id="newAuthorPwInput" class="input-control" maxlength="48" placeholder="${escapeHtml(t('secNewPwPh'))}" autocomplete="new-password" />
+                  <div class="strength-meter">
+                    <div class="strength-bars" id="changePwBars"><span class="strength-bar"></span><span class="strength-bar"></span><span class="strength-bar"></span></div>
+                    <span class="strength-label" id="changePwStrengthLabel"></span>
+                  </div>
+                </div>
+                <div class="form-field" style="margin-bottom:8px;">
+                  <label class="form-label" for="newAuthorPwConfirm">${escapeHtml(t('secConfirmPwLabel'))}</label>
+                  <input type="password" id="newAuthorPwConfirm" class="input-control" maxlength="48" placeholder="${escapeHtml(t('secConfirmPwPh'))}" autocomplete="new-password" />
+                </div>
+                <div id="changeAuthorPwError" class="form-error" role="alert"></div>
+                <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+                  <button type="submit" class="btn-primary btn-sm">${escapeHtml(t('secChangePwBtn'))}</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="security-card">
+              <div class="security-card-head">
+                <span class="security-card-title">${escapeHtml(t('secPinTitle'))}</span>
+              </div>
+              <p style="margin:0 0 10px; font-size:0.8rem; color:var(--text-muted);">
+                ${escapeHtml(auth.pinEnabled ? t('secPinEnabledDesc') : t('secPinDisabledDesc'))}
+              </p>
+              <form id="adminPinForm" novalidate>
+                <div class="form-field" style="margin-bottom:8px;">
+                  <label class="form-label" for="pinCurPwInput">${escapeHtml(t('secCurrentPwLabel'))}</label>
+                  <input type="password" id="pinCurPwInput" class="input-control" maxlength="48" placeholder="${escapeHtml(t('secCurrentPwPh'))}" autocomplete="current-password" />
+                </div>
+                ${auth.pinEnabled ? '' : `
+                  <div class="form-field" style="margin-bottom:8px;">
+                    <label class="form-label" for="newPinInput">${escapeHtml(t('secPinInputLabel'))}</label>
+                    <input type="password" inputmode="numeric" id="newPinInput" class="input-control" maxlength="8" placeholder="4~8 digits" autocomplete="new-password" />
+                  </div>
+                `}
+                <div id="adminPinError" class="form-error" role="alert"></div>
+                <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+                  <button type="submit" class="btn-secondary btn-sm ${auth.pinEnabled ? 'btn-danger' : ''}">
+                    ${escapeHtml(auth.pinEnabled ? t('secPinDisableBtn') : t('secPinEnableBtn'))}
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="security-card" style="margin-bottom:0;">
+              <div class="security-card-head">
+                <span class="security-card-title">${escapeHtml(t('secRegenRecoveryTitle'))}</span>
+              </div>
+              <p style="margin:0 0 10px; font-size:0.8rem; color:var(--text-muted);">${escapeHtml(t('secRegenRecoveryDesc'))}</p>
+              <form id="regenRecoveryForm" style="display:flex; gap:8px; flex-wrap:wrap;" novalidate>
+                <input type="password" id="regenRecoveryCurPw" class="input-control" style="flex:1 1 180px; height:34px;" maxlength="48" placeholder="${escapeHtml(t('secCurrentPwPh'))}" autocomplete="current-password" />
+                <button type="submit" class="btn-secondary btn-sm">${escapeHtml(t('secRegenRecoveryBtn'))}</button>
+              </form>
+              <div id="regenRecoveryError" class="form-error" role="alert"></div>
+            </div>
+          `;
+
+          document.getElementById('modalAuthorLogoutBtn').addEventListener('click', () => {
+            lockAdminSession('logout');
+            closeModal(els.authorModal);
+          });
+
+          document.getElementById('adminTimeoutSelect').addEventListener('change', e => {
+            const nextMin = Number(e.target.value) || 15;
+            const currentAuth = getAuthorAuth();
+            if (currentAuth) {
+              currentAuth.sessionTimeoutMin = nextMin;
+              saveAuthorAuth(currentAuth);
+              touchAdminActivity();
+              updateSessionTimerUI();
+            }
+          });
+
+          bindStrengthMeter(document.getElementById('newAuthorPwInput'), 'changePwBars', 'changePwStrengthLabel');
+
+          document.getElementById('changeAuthorPwForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const curPw = document.getElementById('curAuthorPwInput').value;
+            const newPw = document.getElementById('newAuthorPwInput').value;
+            const newPw2 = document.getElementById('newAuthorPwConfirm').value;
+            const errEl = document.getElementById('changeAuthorPwError');
+            const currentAuth = getAuthorAuth();
+
+            if (!verifyAdminPassword(currentAuth, curPw)) {
+              errEl.textContent = t('secErrWrongCurrentPw');
+              return;
+            }
+            const strength = evaluatePasswordStrength(newPw);
+            if (!strength.valid) {
+              errEl.textContent = strength.isWeakCommon ? t('secErrPwCommon') : t('secErrPwRules');
+              return;
+            }
+            if (newPw !== newPw2) {
+              errEl.textContent = t('secErrPwMismatch');
+              return;
+            }
+            const nextSalt = randomHex(16);
+            currentAuth.version = 2;
+            currentAuth.iterations = ADMIN_KDF_ITERATIONS;
+            currentAuth.salt = nextSalt;
+            currentAuth.hash = iteratedSha256Hex(newPw, nextSalt, ADMIN_KDF_ITERATIONS);
+            saveAuthorAuth(currentAuth);
+            addAuditLog('pw_change');
+            errEl.textContent = '';
+            document.getElementById('changeAuthorPwForm').reset();
+            renderAdminAuditAndReset();
+            showToast(t('secToastPwChanged'));
+          });
+
+          document.getElementById('adminPinForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const curPw = document.getElementById('pinCurPwInput').value;
+            const errEl = document.getElementById('adminPinError');
+            const currentAuth = getAuthorAuth();
+            if (!verifyAdminPassword(currentAuth, curPw)) {
+              errEl.textContent = t('secErrWrongCurrentPw');
+              return;
+            }
+            if (currentAuth.pinEnabled) {
+              currentAuth.pinEnabled = false;
+              currentAuth.pinSalt = '';
+              currentAuth.pinHash = '';
+              saveAuthorAuth(currentAuth);
+              addAuditLog('pin_disable');
+              renderAuthorAuthPane();
+              renderAdminAuditAndReset();
+              showToast(t('secToastPinDisabled'));
+            } else {
+              const pinVal = document.getElementById('newPinInput').value.trim();
+              if (!/^\d{4,8}$/.test(pinVal)) {
+                errEl.textContent = t('secErrPinFormat');
+                return;
+              }
+              const pSalt = randomHex(16);
+              currentAuth.pinEnabled = true;
+              currentAuth.pinSalt = pSalt;
+              currentAuth.pinHash = iteratedSha256Hex(pinVal, pSalt, ADMIN_KDF_ITERATIONS);
+              saveAuthorAuth(currentAuth);
+              addAuditLog('pin_enable');
+              renderAuthorAuthPane();
+              renderAdminAuditAndReset();
+              showToast(t('secToastPinEnabled'));
+            }
+          });
+
+          document.getElementById('regenRecoveryForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const curPw = document.getElementById('regenRecoveryCurPw').value;
+            const errEl = document.getElementById('regenRecoveryError');
+            const currentAuth = getAuthorAuth();
+            if (!verifyAdminPassword(currentAuth, curPw)) {
+              errEl.textContent = t('secErrWrongCurrentPw');
+              return;
+            }
+            const nextKey = generateRecoveryKey();
+            const rSalt = randomHex(16);
+            currentAuth.recoverySalt = rSalt;
+            currentAuth.recoveryHash = iteratedSha256Hex(nextKey, rSalt, ADMIN_KDF_ITERATIONS);
+            saveAuthorAuth(currentAuth);
+            addAuditLog('recovery_regen');
+            state.pendingRecoveryKey = nextKey;
+            state.adminSubView = 'recovery_issued';
+            renderAuthorAuthPane();
+          });
+          return;
+        }
+
+        // First-time Admin Setup
+        if (!auth) {
+          els.authorAuthContent.innerHTML = `
+            <div class="helper-box">${t('secSetupIntro')}</div>
+            <form id="setupAuthorPwForm" novalidate>
+              <div class="form-field">
+                <label class="form-label" for="setupAuthorPwInput">${escapeHtml(t('secNewPwLabel'))}</label>
+                <input type="password" id="setupAuthorPwInput" class="input-control" maxlength="48" placeholder="${escapeHtml(t('secNewPwPh'))}" autocomplete="new-password" />
+                <div class="strength-meter">
+                  <div class="strength-bars" id="setupPwBars"><span class="strength-bar"></span><span class="strength-bar"></span><span class="strength-bar"></span></div>
+                  <span class="strength-label" id="setupPwStrengthLabel"></span>
+                </div>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="setupAuthorPwConfirm">${escapeHtml(t('secConfirmPwLabel'))}</label>
+                <input type="password" id="setupAuthorPwConfirm" class="input-control" maxlength="48" placeholder="${escapeHtml(t('secConfirmPwPh'))}" autocomplete="new-password" />
+              </div>
+              <div id="setupAuthorPwError" class="form-error" role="alert"></div>
+              <div class="modal-footer">
+                <button type="button" class="btn-secondary" data-close-modal="authorModal">${escapeHtml(t('cancelBtn'))}</button>
+                <button type="submit" class="btn-primary">${escapeHtml(t('secSetupSubmit'))}</button>
+              </div>
+            </form>
+          `;
+
+          bindStrengthMeter(document.getElementById('setupAuthorPwInput'), 'setupPwBars', 'setupPwStrengthLabel');
+
+          document.getElementById('setupAuthorPwForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const pw = document.getElementById('setupAuthorPwInput').value;
+            const pw2 = document.getElementById('setupAuthorPwConfirm').value;
+            const errEl = document.getElementById('setupAuthorPwError');
+            const strength = evaluatePasswordStrength(pw);
+
+            if (!strength.valid) {
+              errEl.textContent = strength.isWeakCommon ? t('secErrPwCommon') : t('secErrPwRules');
+              return;
+            }
+            if (pw !== pw2) {
+              errEl.textContent = t('secErrPwMismatch');
+              return;
+            }
+            const { recoveryKey } = createNewAdminAuth(pw);
+            resetAdminGuard();
+            addAuditLog('setup');
+            state.pendingRecoveryKey = recoveryKey;
+            state.adminSubView = 'recovery_issued';
+            renderAuthorAuthPane();
+          });
+          return;
+        }
+
+        // Recovery Key Password Reset Screen
+        const lockSec = getLockoutRemainingSec();
+        if (state.adminSubView === 'recovery_reset') {
+          els.authorAuthContent.innerHTML = `
+            <div class="helper-box">${t('secRecoveryResetIntro')}</div>
+            ${lockSec > 0 ? `<div class="lockout-banner" id="modalLockoutBanner">${escapeHtml(t('secLockoutMsg', { sec: lockSec }))}</div>` : ''}
+            <form id="recoveryResetForm" novalidate>
+              <div class="form-field">
+                <label class="form-label" for="recoveryKeyInput">${escapeHtml(t('secRecoveryInputLabel'))}</label>
+                <input type="text" id="recoveryKeyInput" class="input-control" style="font-family:var(--font-mono);" maxlength="28" placeholder="${escapeHtml(t('secRecoveryInputPh'))}" autocomplete="off" />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="recoveryNewPwInput">${escapeHtml(t('secNewPwLabel'))}</label>
+                <input type="password" id="recoveryNewPwInput" class="input-control" maxlength="48" placeholder="${escapeHtml(t('secNewPwPh'))}" autocomplete="new-password" />
+                <div class="strength-meter">
+                  <div class="strength-bars" id="recPwBars"><span class="strength-bar"></span><span class="strength-bar"></span><span class="strength-bar"></span></div>
+                  <span class="strength-label" id="recPwStrengthLabel"></span>
+                </div>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="recoveryNewPwConfirm">${escapeHtml(t('secConfirmPwLabel'))}</label>
+                <input type="password" id="recoveryNewPwConfirm" class="input-control" maxlength="48" placeholder="${escapeHtml(t('secConfirmPwPh'))}" autocomplete="new-password" />
+              </div>
+              <div id="recoveryResetError" class="form-error" role="alert"></div>
+              <div style="margin-top:8px;">
+                <button type="button" class="link-btn" id="backToLoginBtn">${escapeHtml(t('secBackToLogin'))}</button>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn-secondary" data-close-modal="authorModal">${escapeHtml(t('cancelBtn'))}</button>
+                <button type="submit" class="btn-primary" id="recoverySubmitBtn" ${lockSec > 0 ? 'disabled' : ''}>${escapeHtml(t('secRecoverySubmit'))}</button>
+              </div>
+            </form>
+          `;
+
+          bindStrengthMeter(document.getElementById('recoveryNewPwInput'), 'recPwBars', 'recPwStrengthLabel');
+
+          document.getElementById('backToLoginBtn').addEventListener('click', () => {
+            state.adminSubView = 'default';
+            renderAuthorAuthPane();
+          });
+
+          document.getElementById('recoveryResetForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const curLock = getLockoutRemainingSec();
+            const errEl = document.getElementById('recoveryResetError');
+            if (curLock > 0) {
+              errEl.textContent = t('secLockoutMsg', { sec: curLock });
+              return;
+            }
+            const keyIn = document.getElementById('recoveryKeyInput').value;
+            const pw = document.getElementById('recoveryNewPwInput').value;
+            const pw2 = document.getElementById('recoveryNewPwConfirm').value;
+
+            if (!verifyRecoveryKey(auth, keyIn)) {
+              const fail = recordAdminFailure();
+              if (fail.locked) {
+                renderAuthorAuthPane();
+              } else {
+                errEl.textContent = t('secErrWrongRecovery', { rem: fail.remainingAttempts });
+              }
+              return;
+            }
+            const strength = evaluatePasswordStrength(pw);
+            if (!strength.valid) {
+              errEl.textContent = strength.isWeakCommon ? t('secErrPwCommon') : t('secErrPwRules');
+              return;
+            }
+            if (pw !== pw2) {
+              errEl.textContent = t('secErrPwMismatch');
+              return;
+            }
+
+            const { recoveryKey } = createNewAdminAuth(pw);
+            resetAdminGuard();
+            addAuditLog('recovery_reset');
+            state.pendingRecoveryKey = recoveryKey;
+            state.adminSubView = 'recovery_issued';
+            renderAuthorAuthPane();
+          });
+          return;
+        }
+
+        // Standard Admin Login View
+        els.authorAuthContent.innerHTML = `
+          <div class="helper-box">${t('secLoginIntro')}</div>
+          ${lockSec > 0 ? `<div class="lockout-banner" id="modalLockoutBanner">${escapeHtml(t('secLockoutMsg', { sec: lockSec }))}</div>` : ''}
+          <form id="loginAuthorPwForm" novalidate>
+            <div class="form-field">
+              <label class="form-label" for="loginAuthorPwInput">${escapeHtml(t('secLoginPwLabel'))}</label>
+              <input type="password" id="loginAuthorPwInput" class="input-control" maxlength="48" placeholder="${escapeHtml(t('secLoginPwPh'))}" autocomplete="current-password" />
+            </div>
+            ${auth.pinEnabled ? `
+              <div class="form-field">
+                <label class="form-label" for="loginAuthorPinInput">${escapeHtml(t('secLoginPinLabel'))}</label>
+                <input type="password" inputmode="numeric" id="loginAuthorPinInput" class="input-control" maxlength="8" placeholder="${escapeHtml(t('secLoginPinPh'))}" autocomplete="off" />
+              </div>
+            ` : ''}
+            <div id="loginAuthorPwError" class="form-error" role="alert"></div>
+            ${auth.recoveryHash ? `
+              <div style="margin-top:8px;">
+                <button type="button" class="link-btn" id="openRecoveryResetBtn">${escapeHtml(t('secForgotLink'))}</button>
+              </div>
+            ` : ''}
+            <div class="modal-footer">
+              <button type="button" class="btn-secondary" data-close-modal="authorModal">${escapeHtml(t('cancelBtn'))}</button>
+              <button type="submit" class="btn-primary" id="adminLoginSubmitBtn" ${lockSec > 0 ? 'disabled' : ''}>${escapeHtml(t('secLoginBtn'))}</button>
+            </div>
+          </form>
+        `;
+
+        const forgotBtn = document.getElementById('openRecoveryResetBtn');
+        if (forgotBtn) {
+          forgotBtn.addEventListener('click', () => {
+            state.adminSubView = 'recovery_reset';
+            renderAuthorAuthPane();
+          });
+        }
+
+        document.getElementById('loginAuthorPwForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const curLock = getLockoutRemainingSec();
+          const errEl = document.getElementById('loginAuthorPwError');
+          if (curLock > 0) {
+            errEl.textContent = t('secLockoutMsg', { sec: curLock });
+            return;
+          }
+
+          const pw = document.getElementById('loginAuthorPwInput').value;
+          const pinInput = document.getElementById('loginAuthorPinInput');
+          const pinVal = pinInput ? pinInput.value.trim() : '';
+
+          if (!verifyAdminPassword(auth, pw)) {
+            const fail = recordAdminFailure();
+            if (fail.locked) {
+              renderAuthorAuthPane();
+            } else {
+              errEl.textContent = t('secErrWrongLogin', { rem: fail.remainingAttempts });
+              document.getElementById('loginAuthorPwInput').focus();
+            }
+            return;
+          }
+
+          if (!verifyAdminPin(auth, pinVal)) {
+            const fail = recordAdminFailure();
+            if (fail.locked) {
+              renderAuthorAuthPane();
+            } else {
+              errEl.textContent = t('secErrWrongPin', { rem: fail.remainingAttempts });
+              if (pinInput) pinInput.focus();
+            }
+            return;
+          }
+
+          // Auto-upgrade legacy v1 auth hash on successful login
+          if (!auth.iterations) {
+            const nextSalt = randomHex(16);
+            auth.version = 2;
+            auth.iterations = ADMIN_KDF_ITERATIONS;
+            auth.salt = nextSalt;
+            auth.hash = iteratedSha256Hex(pw, nextSalt, ADMIN_KDF_ITERATIONS);
+            if (!auth.recoveryHash) {
+              const rKey = generateRecoveryKey();
+              const rSalt = randomHex(16);
+              auth.recoverySalt = rSalt;
+              auth.recoveryHash = iteratedSha256Hex(rKey, rSalt, ADMIN_KDF_ITERATIONS);
+              state.pendingRecoveryKey = rKey;
+              state.adminSubView = 'recovery_issued';
+            }
+            saveAuthorAuth(auth);
+          }
+
+          resetAdminGuard();
+          addAuditLog('login_success');
+
+          if (state.adminSubView === 'recovery_issued') {
+            renderAuthorAuthPane();
+            return;
+          }
+
+          state.isAuthorMode = true;
+          state.lastAdminActivityAt = Date.now();
+          syncAuthorUI();
+          renderAll();
+          closeModal(els.authorModal);
+          showToast(t('secToastLoginOk'));
+        });
+      }
+
+      function renderAdminAuditAndReset() {
+        if (!state.isAuthorMode) {
+          els.adminAuditAndResetContent.innerHTML = '';
+          return;
+        }
+        const logs = getAuditLogs();
+        const auditLabels = (I18N[state.lang] || I18N.kr).auditLabels;
+        const logsHtml = logs.length
+          ? logs.map(item => `
+              <div class="audit-log-item">
+                <span>${escapeHtml(auditLabels[item.type] || item.type)}</span>
+                <span class="audit-log-time">${formatDate(item.at)}</span>
+              </div>
+            `).join('')
+          : `<div style="font-size:0.82rem; color:var(--text-muted);">${escapeHtml(t('secAuditEmpty'))}</div>`;
+
+        els.adminAuditAndResetContent.innerHTML = `
+          <div class="security-card">
+            <div class="security-card-head">
+              <span class="security-card-title">${escapeHtml(t('secAuditTitle'))}</span>
+            </div>
+            <div class="audit-log-list">${logsHtml}</div>
+          </div>
+
+          <div class="security-card" style="margin-bottom:0; border-color: var(--accent-border);">
+            <div class="security-card-head">
+              <span class="security-card-title" style="color:var(--accent);">${escapeHtml(t('secDangerZoneTitle'))}</span>
+            </div>
+            <div class="form-field" style="margin-bottom:10px;">
+              <label class="form-label" for="adminResetVerifyPw">${escapeHtml(t('secVerifyActionPwPrompt'))}</label>
+              <input type="password" id="adminResetVerifyPw" class="input-control" maxlength="48" placeholder="${escapeHtml(t('secCurrentPwPh'))}" autocomplete="current-password" />
+              <div id="adminResetVerifyError" class="form-error" role="alert"></div>
+            </div>
+            <div class="data-action-list">
+              <div class="data-action-card">
+                <div class="data-action-text">
+                  <strong>${escapeHtml(t('secRestoreTitle'))}</strong>
+                  <span>${escapeHtml(t('secRestoreDesc'))}</span>
+                </div>
+                <button type="button" class="btn-secondary btn-sm" id="restoreSampleBtn">${escapeHtml(t('secRestoreBtn'))}</button>
+              </div>
+              <div class="data-action-card">
+                <div class="data-action-text">
+                  <strong>${escapeHtml(t('secClearTitle'))}</strong>
+                  <span>${escapeHtml(t('secClearDesc'))}</span>
+                </div>
+                <button type="button" class="btn-secondary btn-sm btn-danger" id="clearAllPostsBtn">${escapeHtml(t('secClearBtn'))}</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('restoreSampleBtn').addEventListener('click', () => {
+          const pw = document.getElementById('adminResetVerifyPw').value;
+          const errEl = document.getElementById('adminResetVerifyError');
+          const auth = getAuthorAuth();
+          if (!verifyAdminPassword(auth, pw)) {
+            errEl.textContent = t('secErrWrongCurrentPw');
+            return;
+          }
+          errEl.textContent = '';
+          openConfirm(t('secRestoreTitle'), t('secRestoreDesc'), () => {
+            state.posts = buildDefaultPosts();
+            state.unlockedIds.clear();
+            savePosts();
+            addAuditLog('data_restore');
+            renderAll();
+            closeModal(els.authorModal);
+            showToast(t('secToastSampleRestored'));
+          });
+        });
+
+        document.getElementById('clearAllPostsBtn').addEventListener('click', () => {
+          const pw = document.getElementById('adminResetVerifyPw').value;
+          const errEl = document.getElementById('adminResetVerifyError');
+          const auth = getAuthorAuth();
+          if (!verifyAdminPassword(auth, pw)) {
+            errEl.textContent = t('secErrWrongCurrentPw');
+            return;
+          }
+          errEl.textContent = '';
+          openConfirm(t('secClearTitle'), t('secClearDesc'), () => {
+            state.posts = [];
+            state.unlockedIds.clear();
+            savePosts();
+            addAuditLog('data_clear');
+            renderAll();
+            closeModal(els.authorModal);
+            showToast(t('secToastClearedAll'));
+          });
+        });
+      }
+
+      // --- Stats & Filtering ---
+      function updateStats() {
+        const total = state.posts.length;
+        const answered = state.posts.filter(p => Boolean(p.answer && p.answer.body)).length;
+        const pending = total - answered;
+        const secret = state.posts.filter(p => p.isSecret).length;
+
+        els.statTotal.textContent = total;
+        els.statAnswered.textContent = answered;
+        els.statPending.textContent = pending;
+        els.statSecret.textContent = secret;
+      }
+
+      function getFilteredSortedPosts() {
+        const q = state.searchQuery.trim().toLowerCase();
+
+        const filtered = state.posts.filter(post => {
+          const hasAnswer = Boolean(post.answer && post.answer.body);
+          if (state.filterStatus === 'answered' && !hasAnswer) return false;
+          if (state.filterStatus === 'pending' && hasAnswer) return false;
+          if (state.filterStatus === 'secret' && !post.isSecret) return false;
+          if (state.filterStatus === 'mine' && !(post.clientId === state.clientId || (state.isAuthorMode && post.isAuthorPost))) return false;
+          if (state.filterCategory !== 'all' && post.category !== state.filterCategory) return false;
+
+          if (q) {
+            const unlocked = isPostUnlocked(post);
+            const view = getPostLocalizedView(post);
+            const searchableParts = [post.category, getCategoryLabel(post.category), view.nickname];
+            if (unlocked) {
+              searchableParts.push(view.title, view.body);
+              if (post.answer && post.answer.body) {
+                searchableParts.push(view.answerBody, view.answerAuthor);
+              }
+            } else {
+              searchableParts.push('비밀글', 'secret');
+            }
+            const haystack = searchableParts.join(' ').toLowerCase();
+            if (!haystack.includes(q)) return false;
+          }
+          return true;
+        });
+
+        filtered.sort((a, b) => {
+          if (Boolean(a.pinned) !== Boolean(b.pinned)) {
+            return a.pinned ? -1 : 1;
+          }
+          if (state.sortOrder === 'oldest') {
+            return a.createdAt - b.createdAt;
+          }
+          if (state.sortOrder === 'answered') {
+            const aAns = Boolean(a.answer && a.answer.body);
+            const bAns = Boolean(b.answer && b.answer.body);
+            if (aAns !== bAns) return aAns ? -1 : 1;
+            return b.createdAt - a.createdAt;
+          }
+          if (state.sortOrder === 'pending') {
+            const aAns = Boolean(a.answer && a.answer.body);
+            const bAns = Boolean(b.answer && b.answer.body);
+            if (aAns !== bAns) return aAns ? 1 : -1;
+            return b.createdAt - a.createdAt;
+          }
+          return b.createdAt - a.createdAt;
+        });
+
+        return filtered;
+      }
+
+      // --- Render QnA Feed ---
+      function renderQnAList() {
+        const items = getFilteredSortedPosts();
+        if (items.length === 0) {
+          els.qnaList.innerHTML = `
+            <div class="empty-state">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="9" y1="15" x2="15" y2="15"></line>
+              </svg>
+              <p>${escapeHtml(t('emptyStateText'))}</p>
+              <button type="button" class="btn-secondary btn-sm" id="resetFiltersBtn">${escapeHtml(t('resetFiltersBtn'))}</button>
+            </div>
+          `;
+          const resetBtn = document.getElementById('resetFiltersBtn');
+          if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+              state.filterStatus = 'all';
+              state.filterCategory = 'all';
+              state.searchQuery = '';
+              state.sortOrder = 'newest';
+              els.sortSelect.value = 'newest';
+              els.searchInput.value = '';
+              els.searchClearBtn.classList.remove('visible');
+              els.categoryFilter.value = 'all';
+              els.filterTabs.forEach(tab => {
+                const active = tab.dataset.statusFilter === 'all';
+                tab.classList.toggle('active', active);
+                tab.setAttribute('aria-selected', String(active));
+              });
+              renderQnAList();
+            });
+          }
+          return;
+        }
+
+        const html = items.map(post => {
+          const unlocked = isPostUnlocked(post);
+          const hasAnswer = Boolean(post.answer && post.answer.body);
+          const canManage = canManagePost(post);
+          const isEditingReply = state.activeReplyEditorId === post.id;
+          const view = getPostLocalizedView(post);
+
+          const pinBadge = post.pinned ? `<span class="badge badge-pin">${escapeHtml(t('badgePin'))}</span>` : '';
+          const catBadge = `<span class="badge badge-cat">${escapeHtml(getCategoryLabel(post.category || '기타'))}</span>`;
+          const secretBadge = post.isSecret
+            ? `<span class="badge badge-secret">${escapeHtml(unlocked ? t('badgeSecretUnlocked') : t('badgeSecretLocked'))}</span>`
+            : '';
+          const statusBadge = hasAnswer
+            ? `<span class="badge badge-done">${escapeHtml(t('badgeDone'))}</span>`
+            : `<span class="badge badge-wait">${escapeHtml(t('badgeWait'))}</span>`;
+
+          const authorClass = post.isAuthorPost ? 'meta-author is-official' : 'meta-author';
+          const authorLabel = escapeHtml(view.nickname) + (post.isAuthorPost ? ' ✓' : '');
+
+          let bodyHtml = '';
+          if (!unlocked) {
+            bodyHtml = `
+              <div class="secret-lock-panel" data-secret-panel="${escapeHtml(post.id)}">
+                <div class="secret-lock-title">
+                  <span>🔒</span>
+                  <span>${escapeHtml(t('lockedTitle'))}</span>
+                </div>
+                <p class="secret-lock-desc">${escapeHtml(t('lockedDesc'))}</p>
+                <form class="secret-unlock-form" data-unlock-form="${escapeHtml(post.id)}">
+                  <div class="password-input-wrap">
+                    <input type="password" class="input-control" data-unlock-input="${escapeHtml(post.id)}" placeholder="${escapeHtml(t('unlockInputPh'))}" autocomplete="off" />
+                    <button type="button" class="eye-btn" data-toggle-inline-pw="${escapeHtml(post.id)}" aria-label="${escapeHtml(t('togglePwAria'))}">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    </button>
+                  </div>
+                  <button type="submit" class="btn-primary btn-sm">${escapeHtml(t('unlockBtn'))}</button>
+                  <span class="secret-error-msg" data-unlock-error="${escapeHtml(post.id)}" role="alert"></span>
+                </form>
+              </div>
+            `;
+          } else {
+            const actionButtons = [];
+            if (post.isSecret && !state.isAuthorMode) {
+              actionButtons.push(`<button type="button" class="btn-secondary btn-sm" data-relock="${escapeHtml(post.id)}">${escapeHtml(t('relockBtn'))}</button>`);
+            }
+            if (state.isAuthorMode) {
+              actionButtons.push(`<button type="button" class="btn-secondary btn-sm" data-toggle-pin="${escapeHtml(post.id)}">${escapeHtml(post.pinned ? t('unpinBtn') : t('pinBtn'))}</button>`);
+            }
+            if (canManage) {
+              actionButtons.push(`<button type="button" class="btn-secondary btn-sm" data-edit-post="${escapeHtml(post.id)}">${escapeHtml(t('editBtn'))}</button>`);
+              actionButtons.push(`<button type="button" class="btn-secondary btn-sm btn-danger" data-delete-post="${escapeHtml(post.id)}">${escapeHtml(t('deleteBtn'))}</button>`);
+            }
+
+            let answerHtml = '';
+            if (hasAnswer && !isEditingReply) {
+              const replyAdminActions = state.isAuthorMode ? `
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn-secondary btn-sm" data-open-reply="${escapeHtml(post.id)}">${escapeHtml(t('editReplyBtn'))}</button>
+                  <button type="button" class="btn-secondary btn-sm btn-danger" data-delete-reply="${escapeHtml(post.id)}">${escapeHtml(t('deleteReplyBtn'))}</button>
+                </div>
+              ` : '';
+              answerHtml = `
+                <div class="answer-box">
+                  <div class="answer-head">
+                    <span class="answer-author-badge">
+                      <span>✒️</span>
+                      <span>${escapeHtml(view.answerAuthor)} ✓</span>
+                      <span style="font-weight:400; font-size:0.78rem; color:var(--text-muted);">${formatDate(post.answer.updatedAt || post.answer.createdAt)}</span>
+                    </span>
+                    ${replyAdminActions}
+                  </div>
+                  <div class="answer-body-wrap">
+                    <span class="qa-mark qa-mark-a" aria-hidden="true">A</span>
+                    <p class="answer-body">${escapeHtml(view.answerBody)}</p>
+                  </div>
+                </div>
+              `;
+            } else if (!hasAnswer && !isEditingReply) {
+              answerHtml = `
+                <div class="pending-reply-note">
+                  <span>${escapeHtml(t('pendingReplyMsg'))}</span>
+                  ${state.isAuthorMode ? `<button type="button" class="btn-primary btn-sm" data-open-reply="${escapeHtml(post.id)}">${escapeHtml(t('writeReplyBtn'))}</button>` : ''}
+                </div>
+              `;
+            }
+
+            if (state.isAuthorMode && isEditingReply) {
+              const existingReply = post.answer ? view.answerBody : '';
+              answerHtml = `
+                <form class="inline-reply-editor" data-reply-form="${escapeHtml(post.id)}">
+                  <label class="form-label" for="replyTextarea-${escapeHtml(post.id)}" style="margin-bottom:6px;">
+                    <span>${escapeHtml(t('replyEditorLabel'))}</span>
+                  </label>
+                  <textarea id="replyTextarea-${escapeHtml(post.id)}" class="textarea-control" maxlength="2500" placeholder="${escapeHtml(t('replyEditorPh'))}">${escapeHtml(existingReply)}</textarea>
+                  <div class="inline-reply-actions">
+                    <button type="button" class="btn-secondary btn-sm" data-cancel-reply="${escapeHtml(post.id)}">${escapeHtml(t('cancelBtn'))}</button>
+                    <button type="submit" class="btn-primary btn-sm">${escapeHtml(t('saveReplyBtn'))}</button>
+                  </div>
+                </form>
+              `;
+            }
+
+            bodyHtml = `
+              <div class="qna-question-block">
+                <span class="qa-mark qa-mark-q" aria-hidden="true">Q</span>
+                <div class="qna-question-content">
+                  <h3 class="qna-title">${escapeHtml(view.title)}</h3>
+                  <p class="qna-body">${escapeHtml(view.body)}</p>
+                </div>
+              </div>
+              ${actionButtons.length ? `<div class="card-actions-bar">${actionButtons.join('')}</div>` : ''}
+              ${answerHtml}
+            `;
+          }
+
+          return `
+            <article class="qna-card ${post.pinned ? 'is-pinned' : ''}" data-post-id="${escapeHtml(post.id)}">
+              <div class="qna-card-head">
+                <div class="badge-group">
+                  ${pinBadge}
+                  ${catBadge}
+                  ${secretBadge}
+                  ${statusBadge}
+                </div>
+                <div class="qna-meta">
+                  <span class="${authorClass}">${authorLabel}</span>
+                  <span>·</span>
+                  <time datetime="${new Date(post.createdAt).toISOString()}">${formatDate(post.createdAt)}</time>
+                </div>
+              </div>
+              ${bodyHtml}
+            </article>
+          `;
+        }).join('');
+
+        els.qnaList.innerHTML = html;
+      }
+
+      function renderAll() {
+        updateStats();
+        renderQnAList();
+      }
+
+      // --- Event Bindings ---
+      els.langBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chosen = btn.dataset.langChoice;
+          if (chosen !== state.lang) {
+            applyLanguage(chosen, true);
+          }
+        });
+      });
+
+      els.themeToggleBtn.addEventListener('click', () => {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark', true);
+      });
+
+      function openComposer() {
+        els.composerCard.classList.add('open');
+        els.questionTitle.focus();
+      }
+
+      function closeComposer() {
+        els.composerCard.classList.remove('open');
+      }
+
+      function resetComposerForm() {
+        els.questionForm.reset();
+        els.questionCharCount.textContent = '0 / 1500';
+        els.composerSecretBox.classList.remove('is-secret-active');
+        els.composerSecretRow.classList.remove('visible');
+        els.composerFormError.textContent = '';
+      }
+
+      els.toggleComposerBtn.addEventListener('click', () => {
+        if (els.composerCard.classList.contains('open')) closeComposer();
+        else openComposer();
+      });
+
+      els.closeComposerBtn.addEventListener('click', closeComposer);
+      els.resetComposerBtn.addEventListener('click', resetComposerForm);
+
+      els.questionBody.addEventListener('input', () => {
+        els.questionCharCount.textContent = `${els.questionBody.value.length} / 1500`;
+      });
+
+      els.composerSecretToggle.addEventListener('change', () => {
+        const checked = els.composerSecretToggle.checked;
+        els.composerSecretBox.classList.toggle('is-secret-active', checked);
+        els.composerSecretRow.classList.toggle('visible', checked);
+        if (!checked) {
+          els.composerSecretPassword.value = '';
+          els.composerSecretPasswordConfirm.value = '';
+        } else {
+          els.composerSecretPassword.focus();
+        }
+      });
+
+      // Eye toggles for password inputs
+      document.addEventListener('click', e => {
+        const eyeBtn = e.target.closest('[data-toggle-pw]');
+        if (eyeBtn) {
+          const targetId = eyeBtn.getAttribute('data-toggle-pw');
+          const input = document.getElementById(targetId);
+          if (input) input.type = input.type === 'password' ? 'text' : 'password';
+          return;
+        }
+
+        const inlineEyeBtn = e.target.closest('[data-toggle-inline-pw]');
+        if (inlineEyeBtn) {
+          const postId = inlineEyeBtn.getAttribute('data-toggle-inline-pw');
+          const input = els.qnaList.querySelector(`[data-unlock-input="${CSS.escape(postId)}"]`);
+          if (input) input.type = input.type === 'password' ? 'text' : 'password';
+        }
+      });
+
+      // Submit Question Form
+      els.questionForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const title = els.questionTitle.value.trim();
+        const body = els.questionBody.value.trim();
+        const category = els.questionCategory.value;
+        const isSecret = els.composerSecretToggle.checked;
+        const pw = els.composerSecretPassword.value;
+        const pw2 = els.composerSecretPasswordConfirm.value;
+
+        if (!title) {
+          els.composerFormError.textContent = t('errTitleReq');
+          els.questionTitle.focus();
+          return;
+        }
+        if (!body) {
+          els.composerFormError.textContent = t('errBodyReq');
+          els.questionBody.focus();
+          return;
+        }
+
+        let secretSalt = '';
+        let secretHash = '';
+        let secretKdf = 0;
+        if (isSecret) {
+          if (!pw || pw.length < 4) {
+            els.composerFormError.textContent = t('errSecretPwLen');
+            els.composerSecretPassword.focus();
+            return;
+          }
+          if (pw !== pw2) {
+            els.composerFormError.textContent = t('errSecretPwMatch');
+            els.composerSecretPasswordConfirm.focus();
+            return;
+          }
+          secretSalt = randomHex(12);
+          secretKdf = SECRET_KDF_ITERATIONS;
+          secretHash = iteratedSha256Hex(pw, secretSalt, secretKdf);
+        }
+
+        const now = Date.now();
+        const newPost = {
+          id: 'qna-' + now + '-' + randomHex(4),
+          clientId: state.clientId,
+          isAuthorPost: state.isAuthorMode,
+          pinned: state.isAuthorMode && category === '공지',
+          category,
+          nickname: getCurrentDisplayNickname(),
+          title,
+          body,
+          isSecret,
+          secretSalt,
+          secretHash,
+          secretKdf,
+          createdAt: now,
+          updatedAt: now,
+          answer: null
+        };
+
+        state.posts.unshift(newPost);
+        savePosts();
+        resetComposerForm();
+        closeComposer();
+        renderAll();
+
+        showToast(isSecret ? t('toastPostedSecret') : t('toastPostedPublic'));
+      });
+
+      // Nickname Modal Triggers
+      function openNicknameModal() {
+        els.nicknameError.textContent = '';
+        els.nicknameInput.value = state.nickname;
+        els.syncPastNicknameCheck.checked = false;
+        openModal(els.nicknameModal);
+        setTimeout(() => els.nicknameInput.focus(), 40);
+      }
+
+      els.openNicknameBtn.addEventListener('click', openNicknameModal);
+      els.heroNicknameBtn.addEventListener('click', openNicknameModal);
+      els.composerChangeNickBtn.addEventListener('click', openNicknameModal);
+
+      els.randomNicknameBtn.addEventListener('click', () => {
+        const pool = (I18N[state.lang] || I18N.kr).randomNicknames;
+        const candidates = pool.filter(n => n !== els.nicknameInput.value.trim());
+        const picked = candidates[Math.floor(Math.random() * candidates.length)];
+        els.nicknameInput.value = picked;
+        els.nicknameError.textContent = '';
+      });
+
+      els.resetNicknameBtn.addEventListener('click', () => {
+        state.nickname = '';
+        safeSetItem(STORAGE_KEYS.nickname, '');
+        syncNicknameUI();
+        closeModal(els.nicknameModal);
+        showToast(t('toastNickReset'));
+      });
+
+      els.nicknameForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const rawVal = els.nicknameInput.value.trim().slice(0, 20);
+        if (rawVal && !state.isAuthorMode && isReservedAuthorName(rawVal)) {
+          els.nicknameError.textContent = t('errReservedNick');
+          els.nicknameInput.focus();
+          return;
+        }
+
+        state.nickname = rawVal;
+        safeSetItem(STORAGE_KEYS.nickname, rawVal);
+        const displayNick = rawVal || getDefaultNickname();
+
+        if (els.syncPastNicknameCheck.checked) {
+          let updatedCount = 0;
+          state.posts.forEach(p => {
+            if (p.clientId === state.clientId && !p.isAuthorPost) {
+              p.nickname = displayNick;
+              delete p.seedKey;
+              updatedCount++;
+            }
+          });
+          if (updatedCount > 0) {
+            savePosts();
+            renderQnAList();
+          }
+        }
+
+        syncNicknameUI();
+        closeModal(els.nicknameModal);
+        showToast(t('toastNickSaved', { nick: displayNick }));
+      });
+
+      // Admin Modal Triggers
+      function openAdminModal(defaultTab) {
+        state.adminSubView = 'default';
+        switchAuthorModalTab(defaultTab || 'authorAuthPane');
+        renderAuthorAuthPane();
+        if (state.isAuthorMode) renderAdminAuditAndReset();
+        openModal(els.authorModal);
+      }
+
+      els.openAuthorModalBtn.addEventListener('click', () => openAdminModal('authorAuthPane'));
+      els.bannerSecurityBtn.addEventListener('click', () => openAdminModal('authorAuthPane'));
+      els.bannerLogoutAuthorBtn.addEventListener('click', () => lockAdminSession('logout'));
+
+      document.querySelectorAll('[data-modal-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!state.isAuthorMode) return;
+          const pane = btn.getAttribute('data-modal-tab');
+          switchAuthorModalTab(pane);
+          if (pane === 'warehouseDataPane') renderAdminAuditAndReset();
+        });
+      });
+
+      // Confirm Modal
+      els.confirmModalOkBtn.addEventListener('click', () => {
+        const cb = state.confirmCallback;
+        state.confirmCallback = null;
+        closeModal(els.confirmModal);
+        if (typeof cb === 'function') cb();
+      });
+
+      // Close Modals on Backdrop / X / Escape
+      document.addEventListener('click', e => {
+        const closeTarget = e.target.closest('[data-close-modal]');
+        if (closeTarget) {
+          const modalId = closeTarget.getAttribute('data-close-modal');
+          const m = document.getElementById(modalId);
+          if (m) closeModal(m);
+          return;
+        }
+        if (e.target.classList.contains('modal-backdrop')) {
+          closeModal(e.target);
+        }
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeAllModals();
+        touchAdminActivity();
+      });
+
+      ['click', 'input'].forEach(evt => {
+        document.addEventListener(evt, touchAdminActivity, { passive: true });
+      });
+
+      // Search, Filter & Sort
+      els.searchInput.addEventListener('input', () => {
+        state.searchQuery = els.searchInput.value;
+        els.searchClearBtn.classList.toggle('visible', state.searchQuery.length > 0);
+        renderQnAList();
+      });
+
+      els.searchClearBtn.addEventListener('click', () => {
+        els.searchInput.value = '';
+        state.searchQuery = '';
+        els.searchClearBtn.classList.remove('visible');
+        renderQnAList();
+        els.searchInput.focus();
+      });
+
+      els.categoryFilter.addEventListener('change', () => {
+        state.filterCategory = els.categoryFilter.value;
+        renderQnAList();
+      });
+
+      els.sortSelect.addEventListener('change', () => {
+        state.sortOrder = els.sortSelect.value;
+        renderQnAList();
+      });
+
+      els.filterTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          state.filterStatus = tab.dataset.statusFilter;
+          els.filterTabs.forEach(tBtn => {
+            const active = tBtn === tab;
+            tBtn.classList.toggle('active', active);
+            tBtn.setAttribute('aria-selected', String(active));
+          });
+          renderQnAList();
+        });
+      });
+
+      // QnA Card Actions
+      els.qnaList.addEventListener('submit', e => {
+        const unlockForm = e.target.closest('[data-unlock-form]');
+        if (unlockForm) {
+          e.preventDefault();
+          const postId = unlockForm.getAttribute('data-unlock-form');
+          const post = state.posts.find(p => p.id === postId);
+          if (!post) return;
+
+          const input = unlockForm.querySelector(`[data-unlock-input="${CSS.escape(postId)}"]`);
+          const errEl = unlockForm.querySelector(`[data-unlock-error="${CSS.escape(postId)}"]`);
+          const entered = input ? input.value : '';
+
+          if (!entered) {
+            if (errEl) errEl.textContent = t('errUnlockEmpty');
+            if (input) input.focus();
+            return;
+          }
+
+          if (verifyPostPasscode(post, entered)) {
+            state.unlockedIds.add(post.id);
+            renderQnAList();
+            showToast(t('toastUnlocked'));
+          } else {
+            if (errEl) errEl.textContent = t('errUnlockWrong');
+            if (input) {
+              input.select();
+              input.focus();
+            }
+          }
+          return;
+        }
+
+        const replyForm = e.target.closest('[data-reply-form]');
+        if (replyForm && state.isAuthorMode) {
+          e.preventDefault();
+          const postId = replyForm.getAttribute('data-reply-form');
+          const post = state.posts.find(p => p.id === postId);
+          if (!post) return;
+          const textarea = replyForm.querySelector('textarea');
+          const replyText = textarea ? textarea.value.trim() : '';
+          if (!replyText) {
+            showToast(t('errReplyEmpty'));
+            if (textarea) textarea.focus();
+            return;
+          }
+          const now = Date.now();
+          delete post.seedKey;
+          post.answer = {
+            author: ADMIN_NAME,
+            body: replyText,
+            createdAt: post.answer ? post.answer.createdAt : now,
+            updatedAt: now
+          };
+          state.activeReplyEditorId = null;
+          savePosts();
+          renderAll();
+          showToast(t('toastReplySaved'));
+        }
+      });
+
+      els.qnaList.addEventListener('click', e => {
+        const relockBtn = e.target.closest('[data-relock]');
+        if (relockBtn) {
+          const postId = relockBtn.getAttribute('data-relock');
+          state.unlockedIds.delete(postId);
+          renderQnAList();
+          showToast(t('toastRelocked'));
+          return;
+        }
+
+        const pinBtn = e.target.closest('[data-toggle-pin]');
+        if (pinBtn && state.isAuthorMode) {
+          const postId = pinBtn.getAttribute('data-toggle-pin');
+          const post = state.posts.find(p => p.id === postId);
+          if (!post) return;
+          post.pinned = !post.pinned;
+          savePosts();
+          renderAll();
+          showToast(post.pinned ? t('toastPinned') : t('toastUnpinned'));
+          return;
+        }
+
+        const openReplyBtn = e.target.closest('[data-open-reply]');
+        if (openReplyBtn && state.isAuthorMode) {
+          const postId = openReplyBtn.getAttribute('data-open-reply');
+          state.activeReplyEditorId = postId;
+          renderQnAList();
+          const ta = document.getElementById('replyTextarea-' + postId);
+          if (ta) ta.focus();
+          return;
+        }
+
+        const cancelReplyBtn = e.target.closest('[data-cancel-reply]');
+        if (cancelReplyBtn) {
+          state.activeReplyEditorId = null;
+          renderQnAList();
+          return;
+        }
+
+        const deleteReplyBtn = e.target.closest('[data-delete-reply]');
+        if (deleteReplyBtn && state.isAuthorMode) {
+          const postId = deleteReplyBtn.getAttribute('data-delete-reply');
+          const post = state.posts.find(p => p.id === postId);
+          if (!post) return;
+          openConfirm(t('confirmDeleteReplyTitle'), t('confirmDeleteReplyMsg'), () => {
+            delete post.seedKey;
+            post.answer = null;
+            savePosts();
+            renderAll();
+            showToast(t('toastReplyDeleted'));
+          });
+          return;
+        }
+
+        const editBtn = e.target.closest('[data-edit-post]');
+        if (editBtn) {
+          const postId = editBtn.getAttribute('data-edit-post');
+          const post = state.posts.find(p => p.id === postId);
+          if (!post || !canManagePost(post)) return;
+          const view = getPostLocalizedView(post);
+
+          els.editPostId.value = post.id;
+          els.editPostCategory.value = post.category || '기타';
+          els.editPostTitle.value = view.title;
+          els.editPostBody.value = view.body;
+          els.editSecretToggle.checked = Boolean(post.isSecret);
+          els.editSecretBox.classList.toggle('is-secret-active', Boolean(post.isSecret));
+          els.editSecretRow.classList.toggle('visible', Boolean(post.isSecret));
+          els.editSecretPassword.value = '';
+          els.editPostError.textContent = '';
+          openModal(els.editPostModal);
+          return;
+        }
+
+        const deleteBtn = e.target.closest('[data-delete-post]');
+        if (deleteBtn) {
+          const postId = deleteBtn.getAttribute('data-delete-post');
+          const post = state.posts.find(p => p.id === postId);
+          if (!post || !canManagePost(post)) return;
+
+          openConfirm(t('confirmDeletePostTitle'), t('confirmDeletePostMsg'), () => {
+            state.posts = state.posts.filter(p => p.id !== postId);
+            state.unlockedIds.delete(postId);
+            savePosts();
+            renderAll();
+            showToast(t('toastDeleted'));
+          });
+        }
+      });
+
+      // Edit Post Modal Secret Toggle & Submit
+      els.editSecretToggle.addEventListener('change', () => {
+        const checked = els.editSecretToggle.checked;
+        els.editSecretBox.classList.toggle('is-secret-active', checked);
+        els.editSecretRow.classList.toggle('visible', checked);
+        if (!checked) els.editSecretPassword.value = '';
+      });
+
+      els.editPostForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const postId = els.editPostId.value;
+        const post = state.posts.find(p => p.id === postId);
+        if (!post || !canManagePost(post)) return;
+
+        const title = els.editPostTitle.value.trim();
+        const body = els.editPostBody.value.trim();
+        const category = els.editPostCategory.value;
+        const wantSecret = els.editSecretToggle.checked;
+        const newPw = els.editSecretPassword.value;
+
+        if (!title || !body) {
+          els.editPostError.textContent = t('errEditReq');
+          return;
+        }
+
+        if (wantSecret) {
+          if (!post.isSecret && (!newPw || newPw.length < 4)) {
+            els.editPostError.textContent = t('errEditSecretNeedPw');
+            els.editSecretPassword.focus();
+            return;
+          }
+          if (newPw) {
+            if (newPw.length < 4) {
+              els.editPostError.textContent = t('errSecretPwLen');
+              els.editSecretPassword.focus();
+              return;
+            }
+            const salt = randomHex(12);
+            post.secretSalt = salt;
+            post.secretKdf = SECRET_KDF_ITERATIONS;
+            post.secretHash = iteratedSha256Hex(newPw, salt, SECRET_KDF_ITERATIONS);
+          }
+          post.isSecret = true;
+          state.unlockedIds.add(post.id);
+        } else {
+          post.isSecret = false;
+          post.secretSalt = '';
+          post.secretHash = '';
+          post.secretKdf = 0;
+        }
+
+        delete post.seedKey;
+        post.category = category;
+        post.title = title;
+        post.body = body;
+        post.updatedAt = Date.now();
+
+        savePosts();
+        renderAll();
+        closeModal(els.editPostModal);
+        showToast(t('toastEdited'));
+      });
+
+      // Live Countdown Interval for Admin Lockout & Idle Session Timer
+      setInterval(() => {
+        if (state.isAuthorMode) {
+          updateSessionTimerUI();
+        }
+        const lockBanner = document.getElementById('modalLockoutBanner');
+        if (lockBanner && els.authorModal.classList.contains('open')) {
+          const rem = getLockoutRemainingSec();
+          if (rem > 0) {
+            lockBanner.textContent = t('secLockoutMsg', { sec: rem });
+          } else {
+            renderAuthorAuthPane();
+          }
+        }
+      }, 1000);
+
+      // --- Initialize ---
+      initClientId();
+      loadLanguage();
+      loadNickname();
+      loadPosts();
+      applyTheme(state.theme, false);
+      applyLanguage(state.lang, false);
+    })();
+  </script>
+</body>
+</html>
